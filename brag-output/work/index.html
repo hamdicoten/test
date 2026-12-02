@@ -46,9 +46,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
 
 <!-- outro -->
 <div class="scene" id="s9">
-  <div class="center serif" id="o1" style="top:270px;font-size:140px;line-height:1">Come <span class="ital">hungry.</span></div>
+  <div class="center serif" id="o1" style="top:250px;font-size:124px;line-height:1">Come <span class="ital">hungry.</span></div>
   <div id="grid"></div>
-  <div class="center sans" id="o2" style="top:1470px;font-size:32px">Six plates. One table.</div>
+  <img id="o2" src="img/logo.png" style="position:absolute;width:540px;left:270px;top:1236px">
 </div>
 </div>
 
@@ -91,7 +91,7 @@ order.forEach((k,i)=>{const d=document.createElement('div');d.className='card';d
 const dc=document.getElementById('dishcards');const dCards=dishes.map(d=>{const e=document.createElement('div');e.className='card';const w=780,h=Math.min(w*d.ar,1020);e.style.cssText=`width:${w}px;height:${h}px;left:150px;top:${330+(1020-h)/2}px`;e.innerHTML=`<img src="${d.img}">`;dc.appendChild(e);return e});
 // grid
 const grid=document.getElementById('grid');const gCards=[];
-order.forEach((k,i)=>{const e=document.createElement('div');e.className='card';const c=i%2,r=Math.floor(i/2);e.style.cssText=`width:440px;height:300px;left:${90+c*460}px;top:${470+r*320}px;border-width:8px;border-radius:22px`;e.innerHTML=`<img src="img/${k}.jpg">`;grid.appendChild(e);gCards.push(e)});
+order.forEach((k,i)=>{const e=document.createElement('div');e.className='card';const c=i%2,r=Math.floor(i/2);e.style.cssText=`width:380px;height:250px;left:${150+c*400}px;top:${420+r*270}px;border-width:8px;border-radius:20px`;e.innerHTML=`<img src="img/${k}.jpg">`;grid.appendChild(e);gCards.push(e)});
 
 // ---------- timeline ----------
 const S={s1:[0,3],s2:[3,5],sd:[5,17],s9:[17,20]};
@@ -136,7 +136,7 @@ window.render=function(t){
   // outro
   if(t>=17){const lt=t-17;
     if(lt<.35){const p=easeIO(prog(lt,0,.35));dCards[5].style.opacity=1;}
-    txt(document.getElementById('o1'),lt,.1,99);txt(document.getElementById('o2'),lt,.9,99,20);
+    txt(document.getElementById('o1'),lt,.1,99);{const p=back(prog(lt,.75,1.2)),e=document.getElementById('o2');e.style.opacity=clamp(p*2);e.style.transform=`scale(${.7+.3*p}) rotate(${(1-p)*-4}deg)`;}
     gCards.forEach((c,i)=>{const p=back(prog(lt,.05+i*.09,.5+i*.09));c.style.opacity=clamp(p*2);
       c.style.transform=`translateY(${(1-p)*120}px) scale(${.85+.15*p}) rotate(${(i%2?1:-1)*(1-p)*6}deg)`});
   }

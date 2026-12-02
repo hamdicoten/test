@@ -2,7 +2,7 @@
 
 **Input:** six dish photos (no project code). Every plate sits on the same terrazzo tabletop and most on the same terracotta plates, so the video uses that terrazzo-and-terracotta look as its visual identity.
 
-**What it is:** a café's menu, shown one plate at a time.
+**What it is:** Brew & Savour Coffee House's menu, shown one plate at a time.
 **Who it's for:** people nearby scrolling Reels/TikTok who are deciding where to eat.
 **Hook:** a close-up of crispy wings and the line "Don't scroll hungry."
 **Angle:** a fast, warm menu reel. Each dish gets a beat and a name, then everything lands in a grid with "Come hungry." / "Six plates. One table."
@@ -41,6 +41,6 @@ No prices, café name or claims are invented. The coffee sign and the partial re
 | 6 | 11.0–13.0 | Card 5 | Longganisa Silog |
 | 7 | 13.0–15.0 | Card 6 | Olive & Garlic Pasta |
 | 8 | 15.0–17.0 | Card 1 returns to close the set | Crispy Wings & Fries |
-| 9 | 17.0–20.0 | Outro: 2×3 grid of all plates | "Come hungry." / "Six plates. One table." |
+| 9 | 17.0–20.0 | Outro: 2×3 grid of all plates, then the Brew & Savour Coffee House logo pops in | "Come hungry." + logo |
 
 Total: 20.0s.
