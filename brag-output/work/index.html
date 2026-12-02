@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+:root{--cream:#F3ECE2;--terra:#B4513A;--ink:#2B1F1A;--slate:#55606E;--sand:#D9B48F}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+#terrazzo{position:absolute;left:-60px;top:-60px;width:1200px;height:2040px}
+.scene{position:absolute;inset:0;display:none}
+.card{position:absolute;border-radius:28px;overflow:hidden;background:#ddd;
+  box-shadow:0 30px 60px rgba(43,31,26,.28),0 6px 14px rgba(43,31,26,.18);border:10px solid #fff}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.serif{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.ital{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--terra)}
+.sans{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
+.center{position:absolute;left:0;right:0;text-align:center}
+#hookbg{position:absolute;inset:-80px;background:url(img/1.jpg) center/cover;filter:blur(40px) saturate(1.1);opacity:.55}
+.pill{display:inline-block;background:var(--terra);color:#fff;border-radius:999px;padding:14px 30px;font-size:30px}
+</style></head>
+<body><div id="stage">
+<svg id="terrazzo" viewBox="0 0 1200 2040"></svg>
+
+<!-- 1 hook -->
+<div class="scene" id="s1">
+  
+  <div class="card" id="hookcard" style="width:900px;height:1200px;left:90px;top:640px"><img src="img/1.jpg"></div>
+  <div class="center serif" id="h1a" style="top:290px;font-size:132px;line-height:1">Don't scroll</div>
+  <div class="center ital" id="h1b" style="top:430px;font-size:150px;line-height:1">hungry.</div>
+</div>
+
+<!-- 2 reveal -->
+<div class="scene" id="s2">
+  <div class="center sans" id="r1" style="top:300px;font-size:34px">On the table today</div>
+  <div class="center serif" id="r2" style="top:360px;font-size:150px;line-height:1">The menu</div>
+  <div id="fan"></div>
+  <div class="center" id="r3" style="top:1430px;z-index:5"><span class="pill sans" style="color:#fff">6 plates · pick yours</span></div>
+</div>
+
+<!-- dish scenes -->
+<div class="scene" id="sd">
+  <div id="dishcards"></div>
+  <div class="center sans" id="dnum" style="top:268px;font-size:30px"></div>
+  <div class="center serif" id="dname" style="top:1370px;font-size:96px;line-height:1.05"></div>
+</div>
+
+<!-- outro -->
+<div class="scene" id="s9">
+  <div class="center serif" id="o1" style="top:270px;font-size:140px;line-height:1">Come <span class="ital">hungry.</span></div>
+  <div id="grid"></div>
+  <div class="center sans" id="o2" style="top:1470px;font-size:32px">Six plates. One table.</div>
+</div>
+</div>
+
+<script>
+// ---------- deterministic helpers ----------
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+
+// ---------- terrazzo ----------
+(function(){
+  const svg=document.getElementById('terrazzo');const cols=['#B4513A','#2B1F1A','#55606E','#D9B48F','#C98B6B','#8C9AA8','#E3CDB5'];
+  let s='';
+  for(let i=0;i<170;i++){
+    const cx=rnd()*1200,cy=rnd()*2040,r=6+Math.pow(rnd(),2.2)*34,n=5+Math.floor(rnd()*3);let pts=[];
+    for(let k=0;k<n;k++){const a=k/n*Math.PI*2+rnd()*.6,rr=r*(.55+rnd()*.6);pts.push((cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr*.8).toFixed(1))}
+    const c=cols[Math.floor(rnd()*cols.length)];
+    s+=`<polygon points="${pts.join(' ')}" fill="${c}" opacity="${(.35+rnd()*.35).toFixed(2)}"/>`;
+  }
+  svg.innerHTML=s;
+})();
+
+// ---------- data ----------
+const dishes=[
+ {img:'img/2.jpg',name:'Spaghetti<br>Bolognese',ar:800/711},
+ {img:'img/3.jpg',name:'Chicken<br>Alfredo',ar:4/3},
+ {img:'img/4.jpg',name:'Fried Chicken<br>&amp; Rice',ar:4/3},
+ {img:'img/5.jpg',name:'Longganisa<br>Silog',ar:4/3},
+ {img:'img/6.jpg',name:'Olive &amp; Garlic<br>Pasta',ar:4/3},
+ {img:'img/1.jpg',name:'Crispy Wings<br>&amp; Fries',ar:4/3},
+];
+const order=['1','2','3','4','5','6'];
+// fan cards
+const fan=document.getElementById('fan');const fanCards=[];
+order.forEach((k,i)=>{const d=document.createElement('div');d.className='card';d.style.cssText='width:420px;height:560px;left:330px;top:720px';d.innerHTML=`<img src="img/${k}.jpg">`;fan.appendChild(d);fanCards.push(d)});
+// dish cards
+const dc=document.getElementById('dishcards');const dCards=dishes.map(d=>{const e=document.createElement('div');e.className='card';const w=780,h=Math.min(w*d.ar,1020);e.style.cssText=`width:${w}px;height:${h}px;left:150px;top:${330+(1020-h)/2}px`;e.innerHTML=`<img src="${d.img}">`;dc.appendChild(e);return e});
+// grid
+const grid=document.getElementById('grid');const gCards=[];
+order.forEach((k,i)=>{const e=document.createElement('div');e.className='card';const c=i%2,r=Math.floor(i/2);e.style.cssText=`width:440px;height:300px;left:${90+c*460}px;top:${470+r*320}px;border-width:8px;border-radius:22px`;e.innerHTML=`<img src="img/${k}.jpg">`;grid.appendChild(e);gCards.push(e)});
+
+// ---------- timeline ----------
+const S={s1:[0,3],s2:[3,5],sd:[5,17],s9:[17,20]};
+function show(id,t){const [a,b]=S[id];document.getElementById(id).style.display=(t>=a&&t<b)?'block':'none'}
+function txt(el,t,a,b,dy=40){ // in at a (0.45s), out at b (0.2s)
+  const i=ease(prog(t,a,a+.45)),o=prog(t,b-.2,b);el.style.opacity=i*(1-o);el.style.transform=`translateY(${(1-i)*dy-o*20}px)`}
+
+window.render=function(t){
+  for(const k in S)show(k,t);
+  // terrazzo drift
+  document.getElementById('terrazzo').style.transform=`translate(${Math.sin(t*.3)*20}px,${-t*6}px)`;
+  // S1 hook
+  if(t<3){
+    const hc=document.getElementById('hookcard');const i=back(prog(t,0,.55));
+    hc.style.transform=`translateY(${(1-i)*500}px) rotate(${(1-i)*6-1.5}deg) scale(${1+t*.02})`;
+    document.querySelector('#hookcard img').style.transform=`scale(${1.05+t*.04})`;
+    txt(document.getElementById('h1a'),t,.15,3.0);txt(document.getElementById('h1b'),t,.5,3.0);
+    
+  }
+  // S2 reveal
+  if(t>=3&&t<5){const lt=t-3;
+    txt(document.getElementById('r1'),lt,0,2);txt(document.getElementById('r2'),lt,.1,2);txt(document.getElementById('r3'),lt,.6,2,20);
+    fanCards.forEach((c,i)=>{const p=back(prog(lt,.12+i*.11,.52+i*.11));const ang=(i-2.5)*9,dx=(i-2.5)*70,dy=Math.abs(i-2.5)*18;
+      const out=Math.pow(prog(lt,1.72,2),2);
+      c.style.opacity=clamp(p*3);c.style.transform=`translate(${dx*p}px,${dy*p+(1-p)*900 + out*1300}px) rotate(${ang*p+(1-p)*-20}deg)`;});
+  }
+  // dish scenes
+  if(t>=5&&t<17){const idx=Math.floor((t-5)/2),lt=(t-5)-idx*2;
+    dCards.forEach((c,i)=>{
+      let x=1200,r=12,op=0;
+      if(i===idx){const p=ease(prog(lt,.08,.5));x=(1-p)*1100;r=(1-p)*14+(i%2?2:-2);op=1;
+        if(idx===5){} }
+      if(i===idx-1&&lt<.4){const p=easeIO(prog(lt,0,.35));x=-p*1150;r=(i%2?2:-2)-p*12;op=1}
+      c.style.opacity=op;c.style.zIndex=i===idx?2:1;
+      const s=i===idx?1+lt*.015:1;
+      c.style.transform=`translateX(${x}px) rotate(${r}deg) scale(${s})`;
+    });
+    const nm=document.getElementById('dname'),nu=document.getElementById('dnum');
+    if(nm.dataset.i!=idx){nm.innerHTML=dishes[idx].name;nu.textContent=String(idx+1).padStart(2,'0')+' / 06';nm.dataset.i=idx}
+    txt(nm,lt,.3,idx===5?2.0:2.0,50);txt(nu,lt,.2,2.0,20);
+  }
+  // outro
+  if(t>=17){const lt=t-17;
+    if(lt<.35){const p=easeIO(prog(lt,0,.35));dCards[5].style.opacity=1;}
+    txt(document.getElementById('o1'),lt,.1,99);txt(document.getElementById('o2'),lt,.9,99,20);
+    gCards.forEach((c,i)=>{const p=back(prog(lt,.05+i*.09,.5+i*.09));c.style.opacity=clamp(p*2);
+      c.style.transform=`translateY(${(1-p)*120}px) scale(${.85+.15*p}) rotate(${(i%2?1:-1)*(1-p)*6}deg)`});
+  }
+};
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode())]);
+</script></body></html>
