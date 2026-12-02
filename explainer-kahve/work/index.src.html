@@ -1,0 +1,250 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+:root{--cream:#F8EEDF;--red:#E2552B;--yel:#F3B42A;--brown:#5A2E17;--ink:#2B1F1A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+svg.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.scene{position:absolute;inset:0;opacity:0}
+.serif{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.02}
+.ital{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--red)}
+.sans{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.c{position:absolute;left:0;right:0;text-align:center}
+.emoji{font-family:'Noto Color Emoji';font-style:normal}
+.step{position:absolute;left:0;right:0;top:250px;text-align:center}
+.step span{display:inline-block;background:var(--brown);color:#fff;font-family:'DM Sans';font-weight:700;letter-spacing:.14em;font-size:38px;padding:14px 34px;border-radius:40px}
+.title{position:absolute;left:0;right:0;top:340px;text-align:center;font-size:96px}
+#cap{position:absolute;left:60px;right:60px;top:1395px;text-align:center;font-family:'DM Sans';font-weight:700;font-size:68px;line-height:1.25;color:var(--ink)}
+#cap .w{display:inline-block;margin:0 9px;padding:0 6px;border-radius:14px;position:relative}
+#cap .w.on{color:#fff;background:var(--red);transform:scale(1.08)}
+#cap .w.past{color:var(--ink)}
+#cap .w.fut{color:rgba(43,31,26,.35)}
+</style></head>
+<body><div id="stage">
+<svg class="full" id="bg"></svg>
+<svg class="full" id="art"></svg>
+<div id="texts">
+  <div class="scene" id="T1"><div class="c serif" style="top:280px;font-size:110px">What's in<br><span class="ital">your cup?</span></div></div>
+  <div class="scene" id="T2"><div class="step"><span>STEP 1 · THE BEANS</span></div><div class="title serif">Roasted <span class="ital">right</span></div></div>
+  <div class="scene" id="T3"><div class="step"><span>STEP 2 · GRIND</span></div><div class="title serif">Ground <span class="ital">fresh</span></div></div>
+  <div class="scene" id="T4"><div class="step"><span>STEP 3 · TAMP</span></div><div class="title serif">Packed <span class="ital">evenly</span></div></div>
+  <div class="scene" id="T5"><div class="step"><span>STEP 4 · EXTRACT</span></div><div class="title serif">Golden <span class="ital">espresso</span></div></div>
+  <div class="scene" id="T6"><div class="step"><span>STEP 5 · STEAM</span></div><div class="title serif">Silky <span class="ital">milk</span></div></div>
+  <div class="scene" id="T7"><div class="step"><span>STEP 6 · POUR</span></div><div class="title serif">A little <span class="ital">heart</span></div></div>
+  <div class="scene" id="T8"><img src="img/logo.png" id="logo" style="position:absolute;width:640px;left:220px;top:250px">
+    <div class="c serif" id="t8b" style="top:1170px;font-size:76px">Made fresh, <span class="ital">made with love.</span></div>
+    <div class="c sans" id="t8c" style="top:1290px;font-size:36px;color:var(--brown)"><span class="emoji">📍</span> Inside KKK Turbo · Sto. Domingo 2 · Capas</div></div>
+</div>
+<div id="cap"></div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const $=id=>document.getElementById(id);
+let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const BR='#5A2E17',RED='#E2552B',YEL='#F3B42A',COF='#6B3A1E',COF2='#3E2010',CREMA='#C98B4E',MILK='#FFF8EE',STEEL='#C9CED3';
+
+// background pattern
+(function(){let s='';for(let i=0;i<55;i++){const x=rnd()*1080,y=rnd()*1920,r=6+rnd()*14,a=rnd()*180;
+ s+=`<g transform="translate(${x},${y}) rotate(${a})" opacity=".10"><ellipse rx="${r}" ry="${r*.68}" fill="${BR}"/><path d="M${-r*.8} 0 Q0 ${-r*.25} ${r*.8} 0" stroke="#F8EEDF" stroke-width="${r*.16}" fill="none"/></g>`}
+ $('bg').innerHTML=s})();
+
+// ---------- captions ----------
+const WD=__WORDS__;
+const CH=[];(function(){let cur=[];WD.words.forEach((w,i)=>{cur.push(i);const end=/[.,?!]$/.test(w.w)||cur.length>=4;
+ const nxt=WD.words[i+1];if(end||!nxt||nxt.line!==w.line){CH.push(cur);cur=[]}})})();
+function captions(t){const cap=$('cap');let ci=-1;
+ for(let k=0;k<CH.length;k++){const a=WD.words[CH[k][0]].s-.05,b=(CH[k+1]&&WD.words[CH[k+1][0]].line===WD.words[CH[k][0]].line)?WD.words[CH[k+1][0]].s-.05:WD.words[CH[k][CH[k].length-1]].e+.35;if(t>=a&&t<b){ci=k;break}}
+ if(ci<0){cap.style.opacity=0;return}
+ cap.style.opacity=1;
+ cap.innerHTML=CH[ci].map(i=>{const w=WD.words[i];const cls=t>=w.s&&t<w.e+.02?'on':t>=w.e?'past':'fut';return `<span class="w ${cls}">${w.w}</span>`}).join(' ');
+ const a=WD.words[CH[ci][0]].s;const u=ease(prog(t,a-.05,a+.15));cap.style.transform=`translateY(${(1-u)*20}px)`}
+
+// ---------- drawing helpers ----------
+function bean(x,y,r,rot,mood=1,op=1){ // happy coffee bean
+ const e=r*.17;return `<g transform="translate(${x},${y}) rotate(${rot})" opacity="${op}"><ellipse rx="${r}" ry="${r*.74}" fill="${COF}" stroke="${COF2}" stroke-width="${r*.08}"/>
+ <path d="M${-r*.85} ${r*.05} Q0 ${-r*.35} ${r*.85} ${r*.05}" stroke="${COF2}" stroke-width="${r*.1}" fill="none" stroke-linecap="round"/>
+ <circle cx="${-r*.3}" cy="${r*.18}" r="${e}" fill="#fff"/><circle cx="${r*.3}" cy="${r*.18}" r="${e}" fill="#fff"/>
+ <circle cx="${-r*.28}" cy="${r*.2}" r="${e*.55}" fill="${COF2}"/><circle cx="${r*.32}" cy="${r*.2}" r="${e*.55}" fill="${COF2}"/>
+ <path d="M${-r*.18} ${r*.42} Q0 ${r*(.42+.18*mood)} ${r*.18} ${r*.42}" stroke="#fff" stroke-width="${r*.07}" fill="none" stroke-linecap="round"/>
+ <ellipse cx="${-r*.55}" cy="${r*.38}" rx="${r*.12}" ry="${r*.06}" fill="#F08F8F" opacity=".7"/><ellipse cx="${r*.55}" cy="${r*.38}" rx="${r*.12}" ry="${r*.06}" fill="#F08F8F" opacity=".7"/></g>`}
+function steam(cx,cy,t,h=160,op=1){let s='';for(let i=-1;i<=1;i++){const ph=t*2+i*1.7;let d=`M${cx+i*45} ${cy}`;
+ for(let k=1;k<=6;k++){const yy=cy-k*h/6,xx=cx+i*45+Math.sin(ph+k*.9)*16;d+=` L${xx.toFixed(1)} ${yy.toFixed(1)}`}
+ s+=`<path d="${d}" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${(.75*op).toFixed(2)}"/>`}return s}
+function cupSide(cx,cy,s=1,fill=1,crema=0){ // cy = saucer level
+ return `<g transform="translate(${cx},${cy}) scale(${s})">
+ <ellipse cx="0" cy="8" rx="230" ry="40" fill="#E8DCCB" stroke="${BR}" stroke-width="8"/>
+ <path d="M150 -230 q90 0 90 70 q0 70 -100 80" stroke="${BR}" stroke-width="30" fill="none"/><path d="M150 -230 q90 0 90 70 q0 70 -100 80" stroke="#fff" stroke-width="16" fill="none"/>
+ <path d="M-170 -280 L170 -280 Q165 -30 60 -5 L-60 -5 Q-165 -30 -170 -280Z" fill="#fff" stroke="${BR}" stroke-width="8"/>
+ <ellipse cx="0" cy="-280" rx="170" ry="34" fill="${crema?CREMA:COF}" stroke="${BR}" stroke-width="8"/>
+ <path d="M-170 -170 L170 -170" stroke="${RED}" stroke-width="22" opacity=".9"/></g>`}
+
+// ---------- scenes ----------
+const SC=[[0,4],[4,10],[10,16],[16,21],[21,28],[28,34],[34,39],[39,45.5]];
+function sceneOp(i,t){const [a,b]=SC[i];const f=.3;return clamp(Math.min((t-a)/f+ (i===0?1:0),(b-t)/f+(i===7?1:0)))}
+
+function S1(t){ // hook cup
+ const u=back(prog(t,.1,.9));const r=lerp(-25,0,ease(prog(t,.1,1)));
+ return `<g transform="translate(540,1180) rotate(${r}) scale(${lerp(.3,1.15,u)}) translate(-540,-1180)">${cupSide(540,1180,1,1,1)}${steam(540,860,t,200,clamp(prog(t,.8,1.3)))}</g>`}
+function S2(t){ // sack + jumping beans + roast meter
+ const lt=t-4;let s='';
+ // sack
+ s+=`<g transform="translate(250,1050) rotate(-12)"><path d="M-150 -220 Q-180 60 -130 190 Q0 230 130 190 Q180 60 150 -220 Q0 -170 -150 -220Z" fill="#C9A06A" stroke="${BR}" stroke-width="9"/>
+  <path d="M-150 -220 Q0 -260 150 -220 Q0 -170 -150 -220Z" fill="#8E6A3D"/><path d="M-110 -50 L110 -50 M-120 40 L120 40" stroke="#A88250" stroke-width="10" stroke-dasharray="20 14"/>
+  <text x="0" y="0" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="44" fill="${BR}" transform="rotate(4)">COFFEE</text></g>`;
+ // pile of beans landing
+ for(let i=0;i<14;i++){const t0=.4+i*.22,u=prog(lt,t0,t0+.7);if(u<=0)continue;
+  const tx=560+((i*97)%5-2)*85+(i%2)*30,ty=1240-Math.floor(i/5)*70;
+  const x=lerp(300,tx,u),y=lerp(880,ty,u)-Math.sin(Math.PI*u)*300;
+  const sq=u>=1?1+.12*Math.sin((lt-t0-.7)*14)*Math.exp(-(lt-t0-.7)*5):1;
+  s+=`<g transform="translate(${x},${y}) scale(${2-sq},${sq})">${bean(0,0,46,lerp(-200,(i*37)%60-30,u),1)}</g>`}
+ // big hero bean
+ const hb=back(prog(lt,2.8,3.4));if(hb>0)s+=`<g transform="translate(800,800) scale(${hb})">${bean(0,0,110,-15+Math.sin(t*3)*6,1.4)}</g>`;
+ // roast meter
+ const m=easeIO(prog(lt,1.5,4.5));
+ s+=`<defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#D9B07A"/><stop offset=".5" stop-color="#9A5B2E"/><stop offset="1" stop-color="#3E2010"/></linearGradient></defs>
+ <rect x="140" y="1300" width="800" height="40" rx="20" fill="url(#rg)" stroke="${BR}" stroke-width="6"/>
+ <g transform="translate(${lerp(160,700,m)},1320)"><circle r="34" fill="#fff" stroke="${BR}" stroke-width="7"/><text y="14" text-anchor="middle" font-size="36" font-family="Noto Color Emoji">🔥</text></g>
+ <text x="140" y="1290" font-family="DM Sans" font-weight="700" font-size="28" fill="${BR}">LIGHT</text><text x="540" y="1290" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="28" fill="${BR}">MEDIUM</text><text x="940" y="1290" text-anchor="end" font-family="DM Sans" font-weight="700" font-size="28" fill="${BR}">DARK</text>`;
+ return s}
+function S3(t){ // grinder
+ const lt=t-10;let s='';const sh=Math.sin(t*60)*(lt>1&&lt<5?2.5:0);
+ s+=`<g transform="translate(${sh},0)">`;
+ // falling beans into hopper
+ for(let i=0;i<8;i++){const t0=.2+i*.35,u=prog(lt,t0,t0+.6);if(u<=0||u>=1)continue;s+=bean(470+(i%3)*60,lerp(470,690,u*u),26,i*40+lt*200,1)}
+ s+=`<path d="M380 560 L700 560 L610 760 L470 760Z" fill="#BFE3F2" stroke="${BR}" stroke-width="9" opacity=".9"/>`;
+ // beans inside hopper
+ for(let i=0;i<7;i++) s+=bean(470+(i%4)*45,720-Math.floor(i/4)*36,22,i*50,1,.95);
+ s+=`<rect x="420" y="760" width="240" height="40" fill="#2B2624"/>
+ <rect x="360" y="800" width="360" height="330" rx="30" fill="${RED}" stroke="${BR}" stroke-width="9"/>
+ <circle cx="540" cy="930" r="62" fill="#FDF6EA" stroke="${BR}" stroke-width="8"/><path d="M540 930 L${540+Math.cos(lt*4)*44} ${930+Math.sin(lt*4)*44}" stroke="${BR}" stroke-width="10" stroke-linecap="round"/>
+ <rect x="500" y="1130" width="80" height="50" fill="#2B2624"/></g>`;
+ // gears
+ const gear=(cx,cy,r,a)=>{let d='';for(let k=0;k<10;k++){const a0=a+k*36;d+=`<rect x="-${r*.16}" y="${-r-r*.22}" width="${r*.32}" height="${r*.4}" rx="4" transform="rotate(${a0})" fill="${YEL}" stroke="${BR}" stroke-width="5"/>`}
+  return `<g transform="translate(${cx},${cy})">${d}<circle r="${r}" fill="${YEL}" stroke="${BR}" stroke-width="6"/><circle r="${r*.35}" fill="#FDF6EA" stroke="${BR}" stroke-width="5"/></g>`};
+ s+=gear(860,720,70,lt*90)+gear(950,850,48,-lt*130+18)+gear(200,780,60,-lt*100);
+ // grounds stream + pile
+ const g0=prog(lt,1.0,1.4);if(g0>0){for(let i=0;i<28;i++){const ph=((lt*1.6+i/28)%1);s+=`<circle cx="${540+Math.sin(i*7.3)*14}" cy="${1180+ph*100}" r="${5+(i%3)*2}" fill="${COF}" opacity="${g0}"/>`}}
+ const pile=prog(lt,1.2,5);s+=`<path d="M380 1300 Q540 ${1300-lerp(10,120,pile)} 700 1300Z" fill="${COF}" stroke="${COF2}" stroke-width="5"/><path d="M340 1300 L740 1300" stroke="${BR}" stroke-width="10" stroke-linecap="round"/>`;
+ // FRESH stamp
+ const st=prog(lt,3.0,3.35);if(st>0)s+=`<g transform="translate(820,1130) rotate(-14) scale(${lerp(2.2,1,ease(st))})" opacity="${clamp(st*3)}"><rect x="-150" y="-55" width="300" height="110" rx="16" fill="none" stroke="${RED}" stroke-width="10"/><text y="22" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="66" letter-spacing="8" fill="${RED}">FRESH</text></g>`;
+ return s}
+function S4(t){ // tamping
+ const lt=t-16;let s='<g transform="translate(0,110)">';
+ const press=easeIO(prog(lt,1.2,2.2))-easeIO(prog(lt,3.6,4.4))*0.0;
+ const ty=lerp(560,790,press)-easeIO(prog(lt,3.4,4.2))*110;
+ // portafilter (side view)
+ s+=`<rect x="80" y="910" width="300" height="60" rx="30" fill="#2B2624"/><rect x="340" y="900" width="80" height="80" fill="${STEEL}" stroke="${BR}" stroke-width="7"/>
+ <path d="M400 850 L800 850 L770 1010 L430 1010Z" fill="${STEEL}" stroke="${BR}" stroke-width="9"/>
+ <rect x="560" y="1010" width="90" height="40" fill="${STEEL}" stroke="${BR}" stroke-width="7"/>`;
+ // grounds
+ const mound=lerp(70,0,press);s+=`<path d="M425 870 Q615 ${870-mound} 785 870 L780 900 L430 900Z" fill="${COF}" stroke="${COF2}" stroke-width="4"/>`;
+ // tamper
+ s+=`<g transform="translate(615,${ty})"><rect x="-55" y="-250" width="110" height="200" rx="50" fill="${RED}" stroke="${BR}" stroke-width="8"/><rect x="-22" y="-60" width="44" height="50" fill="${STEEL}" stroke="${BR}" stroke-width="6"/><rect x="-170" y="-12" width="340" height="40" rx="8" fill="${STEEL}" stroke="${BR}" stroke-width="8"/></g>`;
+ // pressure arrows
+ const ar=clamp(prog(lt,1.0,1.3))*(1-prog(lt,3.2,3.5));for(let i=0;i<3;i++){const x=[400,830,615][i],y=(i<2?600:-999)+Math.sin(t*8+i)*10;
+  s+=`<g opacity="${ar}" transform="translate(${x+(i===1?0:0)},${y})"><path d="M0 -40 L0 30 M-24 8 L0 34 L24 8" stroke="${RED}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+ // level check
+ const lv=prog(lt,2.4,2.8);if(lv>0)s+=`<g opacity="${clamp(lv*3)}" transform="translate(615,1130)"><rect x="-200" y="-40" width="400" height="80" rx="40" fill="#fff" stroke="${BR}" stroke-width="7"/><text y="15" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="40" fill="${BR}">✓ EVEN &amp; FLAT</text></g>`;
+ return s+'</g>'}
+function S5(t){ // espresso machine cross-section
+ const lt=t-21;let s='';
+ s+=`<rect x="150" y="520" width="780" height="300" rx="30" fill="${RED}" stroke="${BR}" stroke-width="10"/>
+ <rect x="190" y="560" width="300" height="210" rx="20" fill="#FDF6EA" stroke="${BR}" stroke-width="7"/>`;
+ // boiler water w/ waves
+ let wv=`M200 ${680}`;for(let x=200;x<=480;x+=10)wv+=` L${x} ${680+Math.sin(x*.05+lt*5)*8}`;wv+=' L480 760 L200 760Z';
+ s+=`<path d="${wv}" fill="#7CC3EA"/><text x="340" y="630" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="34" fill="${BR}">HOT WATER</text>`;
+ // pressure gauge
+ const g=easeIO(prog(lt,.6,2.0));const na=Math.PI*(.8+g*1.1);
+ s+=`<circle cx="740" cy="670" r="100" fill="#FDF6EA" stroke="${BR}" stroke-width="8"/>`;
+ for(let i=0;i<=6;i++){const a=Math.PI*(.8+i*.233);s+=`<line x1="${740+Math.cos(a)*80}" y1="${670+Math.sin(a)*80}" x2="${740+Math.cos(a)*66}" y2="${670+Math.sin(a)*66}" stroke="${i>4?RED:BR}" stroke-width="6"/>`}
+ s+=`<line x1="740" y1="670" x2="${740+Math.cos(na)*74}" y2="${670+Math.sin(na)*74}" stroke="${RED}" stroke-width="9" stroke-linecap="round"/><text x="740" y="740" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="26" fill="${BR}">PRESSURE</text>`;
+ // pipe to group head with flowing water dots
+ s+=`<path d="M340 760 L340 860 L540 860" stroke="${STEEL}" stroke-width="34" fill="none" stroke-linejoin="round"/>`;
+ for(let i=0;i<9;i++){const ph=((lt*1.2+i/9)%1);const L=ph*300;const x=L<100?340:340+(L-100);const y=L<100?760+L:860;s+=`<circle cx="${x}" cy="${y}" r="9" fill="#7CC3EA" opacity="${prog(lt,.3,.6)}"/>`}
+ // group head + portafilter
+ s+=`<rect x="440" y="820" width="200" height="90" fill="${STEEL}" stroke="${BR}" stroke-width="8"/>
+ <rect x="460" y="910" width="160" height="70" fill="${COF}" stroke="${BR}" stroke-width="7"/>
+ <rect x="620" y="920" width="260" height="50" rx="25" fill="#2B2624"/>
+ <path d="M440 980 L640 980 L610 1040 L470 1040Z" fill="${STEEL}" stroke="${BR}" stroke-width="8"/><rect x="510" y="1040" width="60" height="30" fill="${STEEL}" stroke="${BR}" stroke-width="6"/>`;
+ // streams
+ const sf=prog(lt,1.6,2.0)*(1-prog(lt,6.0,6.4));
+ [520,560].forEach(x=>{if(sf>0)s+=`<path d="M${x} 1070 Q${x+Math.sin(t*9)*3} 1150 ${x} 1240" stroke="#B9722F" stroke-width="${12*sf}" fill="none" stroke-linecap="round"/>`});
+ // glass filling
+ const fl=easeIO(prog(lt,1.8,6.2));const top=lerp(1335,1180,fl);
+ s+=`<path d="M440 1150 L640 1150 L620 1340 L460 1340Z" fill="#E9F4F8" stroke="${BR}" stroke-width="8" opacity=".95"/>
+ <clipPath id="gl"><path d="M444 1150 L636 1150 L616 1336 L464 1336Z"/></clipPath>
+ <g clip-path="url(#gl)"><rect x="400" y="${top}" width="300" height="300" fill="${COF2}"/><rect x="400" y="${top}" width="300" height="${lerp(0,28,fl)}" fill="${CREMA}"/></g>
+ <rect x="400" y="1340" width="280" height="18" rx="9" fill="${BR}"/>`;
+ // golden sparkle
+ const sp=prog(lt,4.5,5.0);if(sp>0)for(let i=0;i<5;i++){const a=i*72+lt*60;s+=`<path d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7Z" fill="${YEL}" transform="translate(${540+Math.cos(a*Math.PI/180)*170},${1240+Math.sin(a*Math.PI/180)*110}) scale(${back(sp)*(.8+.2*Math.sin(t*8+i))})"/>`}
+ return s}
+function S6(t){ // steaming milk
+ const lt=t-28;let s='<g transform="translate(0,90)">';
+ // wand
+ s+=`<path d="M300 420 L300 520 L470 760" stroke="${STEEL}" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="250" y="380" width="100" height="60" rx="12" fill="${RED}" stroke="${BR}" stroke-width="7"/>`;
+ // pitcher
+ s+=`<path d="M350 700 L760 700 L800 640 L790 710 L740 1260 L380 1260Z" fill="${STEEL}" stroke="${BR}" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M740 800 Q880 820 870 960 Q860 1080 750 1100" stroke="${STEEL}" stroke-width="40" fill="none"/><path d="M740 800 Q880 820 870 960 Q860 1080 750 1100" stroke="${BR}" stroke-width="8" fill="none" opacity=".5"/>`;
+ // milk window (cutaway)
+ const lvl=lerp(980,900,easeIO(prog(lt,.5,4)));
+ s+=`<clipPath id="pc"><path d="M392 760 L720 760 L700 1220 L410 1220Z"/></clipPath><g clip-path="url(#pc)"><rect x="380" y="${lvl}" width="360" height="400" fill="${MILK}"/>`;
+ for(let i=0;i<6;i++){const a=lt*5+i;s+=`<ellipse cx="555" cy="${lvl+90+i*40}" rx="${110+i*8}" ry="18" fill="none" stroke="#E7D9C3" stroke-width="5" stroke-dasharray="80 60" stroke-dashoffset="${-lt*300-i*40}"/>`}
+ for(let i=0;i<14;i++){const ph=((lt*.8+i/14)%1);s+=`<circle cx="${420+((i*53)%270)}" cy="${lerp(1200,lvl+10,ph)}" r="${4+(i%4)*2}" fill="#fff" stroke="#E7D9C3" stroke-width="2"/>`}
+ s+=`</g><path d="M392 760 L720 760 L700 1220 L410 1220Z" fill="none" stroke="${BR}" stroke-width="5" stroke-dasharray="14 10"/>`;
+ s+=steam(560,700,t,180,clamp(prog(lt,.3,.8))*.9);
+ // thermometer
+ const th=easeIO(prog(lt,.8,4.5));
+ s+=`<rect x="880" y="560" width="60" height="420" rx="30" fill="#fff" stroke="${BR}" stroke-width="7"/><circle cx="910" cy="1010" r="50" fill="${RED}" stroke="${BR}" stroke-width="7"/>
+ <rect x="895" y="${lerp(960,640,th)}" width="30" height="${lerp(40,360,th)}" fill="${RED}"/>
+ <path d="M860 680 L835 680" stroke="${BR}" stroke-width="6"/><text x="825" y="692" text-anchor="end" font-family="DM Sans" font-weight="700" font-size="30" fill="${th>.9?RED:BR}">CREAMY</text>`;
+ return s+'</g>'}
+function S7(t){ // latte art top view
+ const lt=t-34;let s='';
+ s+=`<g transform="translate(540,940)"><ellipse rx="350" ry="350" fill="#E8DCCB" stroke="${BR}" stroke-width="9"/>
+ <path d="M300 -60 q120 -10 120 60 q0 70 -120 60" stroke="${BR}" stroke-width="30" fill="none"/><path d="M300 -60 q120 -10 120 60 q0 70 -120 60" stroke="#fff" stroke-width="16" fill="none"/>
+ <circle r="270" fill="#fff" stroke="${BR}" stroke-width="9"/><circle r="232" fill="${CREMA}"/><circle r="232" fill="none" stroke="#A86D35" stroke-width="18" opacity=".5"/>`;
+ // milk blob growing then heart
+ const g=easeIO(prog(lt,.6,2.4)),hp=easeIO(prog(lt,2.2,3.2));
+ const blob=lerp(10,120,g);
+ const heart=`M0 ${-40+0} C -40 -130, -170 -90, -150 10 C -135 90, -40 140, 0 190 C 40 140, 135 90, 150 10 C 170 -90, 40 -130, 0 -40Z`;
+ s+=`<g opacity="${clamp(g*4)}"><ellipse cx="0" cy="20" rx="${blob*(1-hp)+0.01}" ry="${blob*.85*(1-hp)+0.01}" fill="${MILK}"/>
+ <path d="${heart}" fill="${MILK}" transform="translate(0,-30) scale(${hp*1.0})"/></g>`;
+ // pull-through line
+ const pl=prog(lt,3.0,3.5);if(pl>0)s+=`<path d="M0 -150 L0 ${lerp(-150,170,pl)}" stroke="${CREMA}" stroke-width="8" stroke-linecap="round"/>`;
+ s+=`</g>`;
+ // pitcher pouring from top right
+ const po=1-prog(lt,3.4,4.0);const px=lerp(900,760,ease(prog(lt,0,.6)));
+ s+=`<g transform="translate(${px},${660}) rotate(${-55*po-5})" opacity="${po>0?1:0}"><path d="M-110 -150 L110 -150 L95 150 L-95 150Z" fill="${STEEL}" stroke="${BR}" stroke-width="9"/><path d="M-110 -150 L-150 -175 L-100 -120" fill="${STEEL}" stroke="${BR}" stroke-width="7"/></g>`;
+ if(lt>.5&&lt<3.3){s+=`<path d="M${px-150} 570 Q${600} 600 540 ${lerp(900,940,g)}" stroke="${MILK}" stroke-width="22" fill="none" stroke-linecap="round"/>`}
+ // little hearts float
+ const hf=prog(lt,3.2,5);if(hf>0)for(let i=0;i<4;i++){const u=clamp(hf*1.2-i*.15);if(u<=0)continue;s+=`<text x="${380+i*110}" y="${700-u*200}" font-size="56" font-family="Noto Color Emoji" opacity="${1-u}">❤️</text>`}
+ return s}
+function S8(t){ const lt=t-39;const u=ease(prog(lt,.1,.9));
+ return `<g transform="translate(${lerp(-500,0,u)},0)">${cupSide(540,1100,1,1,1)}${steam(540,780,t,180,clamp(prog(lt,.7,1.2)))}</g>`}
+const SCN=[S1,S2,S3,S4,S5,S6,S7,S8];
+
+window.render=function(t){
+ let html='';
+ for(let i=0;i<8;i++){const o=sceneOp(i,t);const T=$('T'+(i+1));
+  if(o<=0){T.style.opacity=0;continue}
+  const [a]=SC[i];const slide=(1-ease(prog(t,a,a+.45)))*(i?80:0);
+  html+=`<g opacity="${o.toFixed(3)}" transform="translate(${slide},0)">${SCN[i](t)}</g>`;
+  T.style.opacity=o;T.style.transform=`translateY(${(1-ease(prog(t,a+.05,a+.5)))*(i?40:0)}px)`;
+ }
+ $('art').innerHTML=html;
+ // outro extras
+ const lu=prog(t,39.6,40.2);$('logo').style.opacity=clamp(lu*3);$('logo').style.transform=`scale(${lerp(.5,1,back(lu))*(1+.012*Math.sin(t*3))})`;
+ const b=ease(prog(t,40.2,40.7));$('t8b').style.opacity=b;$('t8b').style.transform=`translateY(${(1-b)*40}px)`;
+ const c=ease(prog(t,41.0,41.5));$('t8c').style.opacity=c;$('t8c').style.transform=`translateY(${(1-c)*40}px)`;
+ captions(t);
+};
+window.ready=Promise.all([document.fonts.ready,document.fonts.load('80px "Noto Color Emoji"'),document.fonts.load('600 80px Fraunces'),document.fonts.load('italic 500 80px Fraunces'),document.fonts.load('700 40px "DM Sans"'),...[...document.images].map(i=>i.decode())]);
+</script>
+</body></html>
