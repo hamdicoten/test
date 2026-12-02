@@ -1,0 +1,197 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+:root{--cream:#F8EEDF;--red:#E2552B;--yel:#F3B42A;--brown:#5A2E17;--ink:#2B1F1A;--road:#3A3431}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+.scene{position:absolute;inset:0;opacity:0}
+svg.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.serif{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.02}
+.ital{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--red)}
+.sans{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.c{position:absolute;left:0;right:0;text-align:center}
+.emoji{font-family:'Noto Color Emoji';font-style:normal}
+.chip{display:inline-block;background:#fff;border:6px solid var(--brown);border-radius:28px;padding:18px 34px;box-shadow:0 14px 0 var(--brown)}
+.card{position:absolute;border-radius:24px;overflow:hidden;border:9px solid #fff;box-shadow:0 24px 50px rgba(43,31,26,.3)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+#bubble{position:absolute;left:90px;width:900px;top:820px;background:#fff;border:8px solid var(--brown);border-radius:60px;padding:46px 40px;text-align:center}
+#bubble:after{content:'';position:absolute;left:180px;bottom:-60px;width:70px;height:70px;background:#fff;border-right:8px solid var(--brown);border-bottom:8px solid var(--brown);transform:skewX(-25deg) rotate(45deg)}
+</style></head>
+<body><div id="stage">
+<svg class="full" id="bg"></svg>
+
+<!-- 1 HOOK -->
+<div class="scene" id="s1">
+  <div class="c serif" id="h1" style="top:520px;font-size:150px">Craving<br>coffee in</div>
+  <div class="c ital" id="h2" style="top:840px;font-size:190px;line-height:1">Capas?</div>
+  <div class="c" id="h3" style="top:1130px;font-size:170px"><span class="emoji">☕</span></div>
+  <div class="c sans" id="h4" style="top:1380px;font-size:44px">Here's how to find us</div>
+</div>
+
+<!-- 2 MAP -->
+<div class="scene" id="s2">
+  <svg class="full" id="map"></svg>
+  <div style="position:absolute;left:0;right:0;top:220px;height:230px;background:linear-gradient(#F8EEDF 75%,rgba(248,238,223,0))"></div><div class="c sans" id="m0" style="top:250px;font-size:42px">Capas, Tarlac</div>
+  <div class="c serif" id="m1" style="top:310px;font-size:96px">MacArthur Hwy</div>
+  <div class="chip serif" id="mlabel" style="position:absolute;left:520px;top:1010px;font-size:54px;width:500px;text-align:left">Brgy. Sto.<br>Domingo 2</div>
+</div>
+
+<!-- 3/4 STATION -->
+<div class="scene" id="s3">
+  <div id="world" style="position:absolute;inset:0;transform-origin:0 0">
+    <svg class="full" id="station"></svg>
+    <img id="shoplogo" src="img/logo.png" style="position:absolute;left:690px;top:958px;width:300px">
+  </div>
+  <div class="c serif" id="t1" style="top:280px;font-size:104px">Look for the<br><span style="color:var(--red)">KKK Turbo</span> station <span class="emoji" style="font-size:90px">⛽</span></div>
+  <div class="c serif" id="t2" style="top:280px;font-size:104px"><span class="ital">Brew &amp; Savour</span><br>is right inside!</div>
+  <div id="cards"></div>
+</div>
+
+<!-- 5 COMMUTE -->
+<div class="scene" id="s5">
+  <svg class="full" id="jeep"></svg>
+  <div class="c sans" id="j0" style="top:330px;font-size:50px">Commuting?</div>
+  <div class="c serif" id="j1" style="top:410px;font-size:110px">Tell the driver:</div>
+  <div id="bubble" class="serif" style="font-size:96px"><span class="ital">“Para po!”</span><br><span style="font-size:72px">KKK Turbo,<br>Sto. Domingo 2</span></div>
+</div>
+
+<!-- 6 OUTRO -->
+<div class="scene" id="s6">
+  <img id="logo" src="img/logo.png" style="position:absolute;width:820px;left:130px;top:430px">
+  <div class="c serif" id="o1" style="top:980px;font-size:140px">Tara,<br><span class="ital">kape tayo!</span> <span class="emoji" style="font-size:110px">☕</span></div>
+  <div class="c sans" id="o2" style="top:1340px;font-size:40px;line-height:1.5;color:var(--brown)"><span class="emoji">📍</span> Inside KKK Turbo<br>Sto. Domingo 2 · Capas, Tarlac</div>
+</div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=clamp(x);const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const BR='#5A2E17',RED='#E2552B',YEL='#F3B42A';
+
+// background: soft dots + coffee beans
+(function(){let s='';for(let i=0;i<60;i++){const x=rnd()*1080,y=rnd()*1920,r=6+rnd()*16,a=rnd()*180;
+ s+=`<g transform="translate(${x},${y}) rotate(${a})" opacity=".13"><ellipse rx="${r}" ry="${r*.68}" fill="${BR}"/><path d="M${-r*.8} 0 Q0 ${-r*.25} ${r*.8} 0" stroke="#F8EEDF" stroke-width="${r*.16}" fill="none"/></g>`}
+ $('bg').innerHTML=s})();
+
+// ---------- MAP ----------
+const ROAD='M560 2000 C 520 1600, 640 1300, 540 1000 S 520 400, 600 -80';
+(function(){
+ let s=`<rect x="-10" y="-10" width="1100" height="1940" fill="#EFE2CC"/>`;
+ // blocks (fields/houses)
+ for(let i=0;i<46;i++){const x=rnd()*1080,y=500+rnd()*1400,w=60+rnd()*140,h=50+rnd()*110;
+  if(Math.abs(x+w/2-560)<190) continue;
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${rnd()<.5?'#D9E3B8':'#E8D3B4'}" />`}
+ s+=`<path d="M-40 1450 C 200 1420, 400 1500, 560 1480" stroke="#fff" stroke-width="34" fill="none" stroke-linecap="round"/>`;
+ s+=`<path d="M560 760 C 760 740, 900 800, 1120 770" stroke="#fff" stroke-width="34" fill="none" stroke-linecap="round"/>`;
+ s+=`<path id="rd" d="${ROAD}" stroke="#2B2624" stroke-width="118" fill="none"/><path d="${ROAD}" stroke="#3A3431" stroke-width="100" fill="none"/>`;
+ s+=`<path id="rdash" d="${ROAD}" stroke="${YEL}" stroke-width="10" fill="none" stroke-dasharray="40 34"/>`;
+ // direction labels
+ s+=`<g id="nlab"><rect x="60" y="560" width="330" height="96" rx="48" fill="${BR}"/><text x="225" y="623" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="40" fill="#fff">▲ Tarlac City</text></g>`;
+ s+=`<g id="slab"><rect x="60" y="1690" width="360" height="96" rx="48" fill="${BR}"/><text x="240" y="1753" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="40" fill="#fff">▼ Bamban · Clark</text></g>`;
+ // car
+ s+=`<g id="car"><rect x="-30" y="-52" width="60" height="104" rx="18" fill="${YEL}" stroke="${BR}" stroke-width="6"/><rect x="-21" y="-30" width="42" height="26" rx="6" fill="#BFE3F2"/><rect x="-21" y="18" width="42" height="18" rx="6" fill="#BFE3F2"/></g>`;
+ // pin
+ s+=`<g id="pin"><ellipse cy="6" rx="34" ry="12" fill="#000" opacity=".2"/><g id="pinb"><path d="M0 0 C -30 -50, -70 -80, -70 -130 A70 70 0 1 1 70 -130 C 70 -80, 30 -50, 0 0Z" fill="${RED}" stroke="${BR}" stroke-width="7"/><circle cy="-130" r="42" fill="#fff"/><text y="-112" text-anchor="middle" font-size="50" font-family="Noto Color Emoji">☕</text></g></g>`;
+ $('map').innerHTML=s})();
+const rd=$('rd'),RL=rd.getTotalLength();
+const PIN_U=.47;
+
+// ---------- STATION ----------
+(function(){
+ let s='';
+ s+=`<rect x="-1000" y="1480" width="3200" height="900" fill="#8E8681"/><rect x="-1000" y="1480" width="3200" height="14" fill="#6F6762"/>`;
+ for(let i=-6;i<14;i++) s+=`<rect x="${i*150+20}" y="1700" width="90" height="12" rx="6" fill="#fff" opacity=".8"/>`;
+ // shop building (right)
+ s+=`<rect x="630" y="900" width="420" height="590" fill="#FFF7EA" stroke="${BR}" stroke-width="8"/>`;
+ // awning stripes
+ for(let i=0;i<7;i++) s+=`<path d="M${630+i*60} 1150 h60 v40 a30 30 0 0 1 -60 0z" fill="${i%2?'#fff':RED}" stroke="${BR}" stroke-width="5"/>`;
+ s+=`<rect x="610" y="880" width="460" height="30" fill="${BR}"/>`;
+ s+=`<rect x="680" y="1230" width="150" height="250" fill="#BFE3F2" stroke="${BR}" stroke-width="7"/><rect x="870" y="1230" width="140" height="250" fill="#8A5A3B" stroke="${BR}" stroke-width="7"/><circle cx="990" cy="1360" r="8" fill="${YEL}"/>`;
+ s+=`<text x="755" y="1330" text-anchor="middle" font-size="70" font-family="Noto Color Emoji">☕</text>`;
+ // canopy
+ s+=`<rect x="20" y="1000" width="34" height="480" fill="#E9E2DA" stroke="${BR}" stroke-width="6"/><rect x="520" y="1000" width="34" height="480" fill="#E9E2DA" stroke="${BR}" stroke-width="6"/>`;
+ s+=`<rect x="-20" y="860" width="620" height="150" rx="10" fill="#fff" stroke="${BR}" stroke-width="8"/><rect x="-20" y="960" width="620" height="50" fill="${RED}" stroke="${BR}" stroke-width="8"/>`;
+ s+=`<text x="290" y="945" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="74" letter-spacing="6" fill="${BR}">KKK TURBO</text>`;
+ // pumps
+ [150,380].forEach(x=>{s+=`<rect x="${x}" y="1240" width="110" height="240" rx="12" fill="${YEL}" stroke="${BR}" stroke-width="7"/><rect x="${x+18}" y="1270" width="74" height="60" rx="6" fill="#2B2624"/><text x="${x+55}" y="1312" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="26" fill="#9EF08A">88.8</text><path d="M${x+110} 1360 q40 0 40 60 v60" stroke="${BR}" stroke-width="10" fill="none"/>`});
+ // tall price sign
+ s+=`<g id="psign"><rect x="565" y="700" width="22" height="190" fill="#9A918B"/><rect x="480" y="620" width="190" height="120" rx="14" fill="${RED}" stroke="${BR}" stroke-width="7"/><text x="575" y="697" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="44" fill="#fff">KKK</text></g>`;
+ $('station').innerHTML=s})();
+// dish cards
+(function(){const pos=[[90,1080,-8],[400,1120,4],[710,1070,9]];let h='';
+ pos.forEach((p,i)=>h+=`<div class="card" id="cd${i}" style="left:${p[0]}px;top:${p[1]}px;width:290px;height:360px"><img src="img/${[1,2,5][i]}.jpg"></div>`);$('cards').innerHTML=h})();
+
+// ---------- JEEP ----------
+(function(){let s=`<rect x="-10" y="1560" width="1100" height="400" fill="#8E8681"/>`;
+ for(let i=0;i<9;i++) s+=`<rect x="${i*140}" y="1700" width="80" height="12" rx="6" fill="#fff" opacity=".8"/>`;
+ s+=`<g id="jp"><rect x="-230" y="-250" width="460" height="190" rx="24" fill="${YEL}" stroke="${BR}" stroke-width="8"/>
+ <rect x="-230" y="-290" width="460" height="50" rx="18" fill="${RED}" stroke="${BR}" stroke-width="8"/>
+ ${[0,1,2,3].map(i=>`<rect x="${-200+i*100}" y="-225" width="78" height="70" rx="10" fill="#BFE3F2" stroke="${BR}" stroke-width="6"/>`).join('')}
+ <rect x="230" y="-200" width="90" height="140" rx="20" fill="${YEL}" stroke="${BR}" stroke-width="8"/>
+ <rect x="-230" y="-120" width="550" height="26" fill="${RED}"/>
+ <g class="wh" transform="translate(-130,-50)"><circle r="46" fill="#2B2624"/><circle r="18" fill="#ccc"/><rect x="-4" y="-40" width="8" height="22" fill="#ccc"/></g>
+ <g class="wh" transform="translate(220,-50)"><circle r="46" fill="#2B2624"/><circle r="18" fill="#ccc"/><rect x="-4" y="-40" width="8" height="22" fill="#ccc"/></g></g>`;
+ $('jeep').innerHTML=s})();
+
+function show(id,op,ty=0,sc=1){const e=$(id);e.style.opacity=op;e.style.transform=`translateY(${ty}px) scale(${sc})`}
+function pop(id,t,a,d=.45){const u=prog(t,a,a+d);show(id,clamp(u*3),0,lerp(.4,1,back(u)));}
+function rise(id,t,a,d=.5){const u=ease(prog(t,a,a+d));show(id,u,(1-u)*60);}
+function scene(id,t,a,b){const f=.25;const o=clamp(Math.min((t-a)/f+1,(b-t)/f));$(id).style.opacity=(t>=a-f&&t<b)?Math.min(1,o):0;return t>=a-f&&t<b}
+
+window.render=function(t){
+ // bg drift
+ $('bg').style.transform=`translateY(${-t*8}px)`;
+ // 1 hook 0–3
+ if(scene('s1',t,0,3)){rise('h1',t,.1);pop('h2',t,.55);pop('h3',t,1.1);rise('h4',t,1.7);
+  $('h3').style.transform+=` rotate(${Math.sin(t*6)*6}deg)`;}
+ // 2 map 3–8
+ if(scene('s2',t,3,8)){
+  const z=lerp(1.0,1.12,easeIO(prog(t,3,8)));$('map').style.transform=`scale(${z})`;$('map').style.transformOrigin='540px 1000px';
+  $('rdash').setAttribute('stroke-dashoffset',-t*120);
+  rise('m0',t,3.1);rise('m1',t,3.25);
+  ['nlab','slab'].forEach((k,i)=>{$(k).style.opacity=ease(prog(t,3.4+i*.2,3.8+i*.2))});
+  const cu=lerp(.02,PIN_U-.04,easeIO(prog(t,3.3,7.0)));const p=rd.getPointAtLength(RL*cu),p2=rd.getPointAtLength(RL*cu+4);
+  const ang=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI+90;
+  $('car').setAttribute('transform',`translate(${p.x+30},${p.y}) rotate(${ang})`);
+  const pp=rd.getPointAtLength(RL*PIN_U);const pu=prog(t,4.6,5.2);
+  $('pin').setAttribute('transform',`translate(${pp.x+20},${pp.y})`);$('pin').style.opacity=pu>0?1:0;
+  $('pinb').setAttribute('transform',`translate(0,${-(1-ease(pu))*500}) scale(${1+.12*Math.sin(Math.max(0,t-5.2)*5)*Math.exp(-Math.max(0,t-5.2)*2)})`);
+  const lu=back(prog(t,5.2,5.7));$('mlabel').style.opacity=clamp(prog(t,5.2,5.4)*1);$('mlabel').style.transform=`scale(${lerp(.5,1,lu)})`;$('mlabel').style.transformOrigin='0 50%';
+ }
+ // 3/4 station 8–15.5
+ if(scene('s3',t,8,15.5)){
+  const w=$('world');
+  const zin=easeIO(prog(t,11.6,12.6));
+  const sc=lerp(lerp(1.06,1,ease(prog(t,8,9.5))),1.25,zin);
+  const ox=lerp(0,-510,zin),oy=lerp(0,-584,zin);
+  w.style.transform=`translate(${ox}px,${oy}px) scale(${sc})`;
+  $('psign').style.opacity=1-zin;$('shoplogo').style.transform=`rotate(${Math.sin(t*3)*1.5}deg)`;
+  const a=prog(t,8.1,8.6);$('t1').style.opacity=ease(a)*(1-prog(t,11.4,11.7));$('t1').style.transform=`translateY(${(1-ease(a))*60}px)`;
+  rise('t2',t,12.4);
+  for(let i=0;i<3;i++){const u=prog(t,13.0+i*.25,13.5+i*.25);const e=$('cd'+i);e.style.opacity=clamp(u*3);
+   const r=[-8,4,9][i];e.style.transform=`translateY(${(1-ease(u))*500}px) rotate(${r*back(u)}deg) scale(${lerp(.6,1,back(u))})`}
+ }
+ // 5 commute 15.5–20
+ if(scene('s5',t,15.5,20)){
+  rise('j0',t,15.6);rise('j1',t,15.8);
+  const ju=easeIO(prog(t,15.5,17.2));const jx=lerp(-500,540,ju)+(t>17.2?Math.sin((t-17.2)*20)*2*Math.exp(-(t-17.2)*4):0);
+  $('jp').setAttribute('transform',`translate(${jx},1600)`);
+  document.querySelectorAll('.wh').forEach(g=>{const b=g.getAttribute('transform').split(' rotate')[0];g.setAttribute('transform',`${b} rotate(${ju*720})`)});
+  const bu=prog(t,16.9,17.4);$('bubble').style.opacity=clamp(bu*3);$('bubble').style.transform=`scale(${lerp(.4,1,back(bu))})`;$('bubble').style.transformOrigin='220px 100%';
+ }
+ // 6 outro 20–24
+ if(scene('s6',t,20,24.5)){
+  const lu=prog(t,20.05,20.6);$('logo').style.opacity=clamp(lu*3);$('logo').style.transform=`scale(${lerp(.5,1,back(lu))*(1+.015*Math.sin(t*3))})`;
+  pop('o1',t,20.6,.5);rise('o2',t,21.3);
+ }
+};
+window.ready=Promise.all([document.fonts.ready,document.fonts.load('80px "Noto Color Emoji"'),document.fonts.load('600 80px Fraunces'),document.fonts.load('700 40px "DM Sans"'),...[...document.images].map(i=>i.decode())]);
+</script>
+</body></html>
