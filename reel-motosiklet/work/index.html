@@ -256,6 +256,7 @@ window.render=function(t){
   $('moto').setAttribute('transform',`translate(${bx},${1590+bounce})`);
   document.querySelectorAll('.wl').forEach(w=>{const b=w.getAttribute('transform').split(' rotate')[0];w.setAttribute('transform',`${b} rotate(${bx*.9})`)});
   const zin=easeIO(prog(t,19.6,20.4));
+  $('psign').style.opacity=1-zin;
   $('world').style.transform=`translate(${lerp(0,-180,zin)}px,${lerp(0,-260,zin)}px) scale(${lerp(1,1.18,zin)})`;
   txt('a1',t,18.6,21.6);txt('a2',t,19.0,21.6);
   for(let i=0;i<3;i++){const u=prog(t,20.2+i*.2,20.7+i*.2);const e=$('cd'+i);e.style.opacity=clamp(u*3);
