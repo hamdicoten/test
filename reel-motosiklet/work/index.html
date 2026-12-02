@@ -1,0 +1,273 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+:root{--cream:#F8EEDF;--red:#E2552B;--yel:#F3B42A;--brown:#5A2E17;--ink:#2B1F1A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--cream)}
+canvas{position:absolute;left:0;top:0}
+.scene{position:absolute;inset:0;opacity:0}
+svg.full{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.serif{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.02}
+.ital{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--red)}
+.sans{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.c{position:absolute;left:0;right:0;text-align:center}
+.emoji{font-family:'Noto Color Emoji';font-style:normal}
+.pill{display:inline-block;background:var(--cream);border:6px solid var(--brown);border-radius:40px;padding:20px 40px;box-shadow:0 12px 0 var(--brown)}
+.txt{opacity:0}
+.card{position:absolute;border-radius:24px;overflow:hidden;border:9px solid #fff;box-shadow:0 24px 50px rgba(43,31,26,.3)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+</style></head>
+<body><div id="stage">
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="rideTexts">
+  <div class="c txt" id="r1" style="top:300px"><div class="serif" style="font-size:150px;color:#fff;text-shadow:0 6px 0 rgba(90,46,23,.55)">Hop on! <span class="emoji" style="font-size:120px">🏍️</span></div>
+    <div class="sans" style="margin-top:24px;font-size:42px;color:#fff;text-shadow:0 3px 0 rgba(90,46,23,.6)">Ride with us to Brew &amp; Savour</div></div>
+  <div class="c txt" id="r2" style="top:300px"><div class="pill serif" style="font-size:72px">MacArthur Hwy<div class="sans" style="font-size:36px;margin-top:8px">Capas, Tarlac</div></div></div>
+  <div class="c txt" id="r3" style="top:300px"><div class="pill serif" style="font-size:72px"><span class="emoji" style="font-size:60px">📍</span> Brgy. Sto. Domingo 2</div></div>
+  <div class="c txt" id="r4" style="top:300px"><div class="pill serif" style="font-size:72px">Look for <span style="color:var(--red)">KKK Turbo</span> <span class="emoji" style="font-size:60px">⛽</span></div></div>
+</div>
+<div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+
+<!-- ARRIVAL -->
+<div class="scene" id="s2">
+  <div id="world" style="position:absolute;inset:0;transform-origin:0 0">
+    <svg class="full" id="station"></svg>
+    <img id="shoplogo" src="img/logo.png" style="position:absolute;left:690px;top:958px;width:300px">
+    <svg class="full" id="bike"></svg>
+  </div>
+  <div class="c serif txt" id="a1" style="top:270px;font-size:130px">You made it! <span class="emoji" style="font-size:100px">🎉</span></div>
+  <div class="c serif txt" id="a2" style="top:430px;font-size:76px"><span class="ital">Brew &amp; Savour</span> is right inside</div>
+  <div id="cards"></div>
+</div>
+
+<!-- OUTRO -->
+<div class="scene" id="s3">
+  <img id="logo" src="img/logo.png" style="position:absolute;width:820px;left:130px;top:430px">
+  <div class="c serif" id="o1" style="top:980px;font-size:140px">Tara,<br><span class="ital">kape tayo!</span> <span class="emoji" style="font-size:110px">☕</span></div>
+  <div class="c sans" id="o2" style="top:1340px;font-size:40px;line-height:1.5;color:var(--brown)"><span class="emoji">📍</span> Inside KKK Turbo<br>Sto. Domingo 2 · Capas, Tarlac</div>
+</div>
+</div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const back=x=>{x=clamp(x);const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const $=id=>document.getElementById(id);
+let seed=21;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const BR='#5A2E17',RED='#E2552B',YEL='#F3B42A';
+const logoImg=$('logo');
+
+// ---------------- motion ----------------
+const RIDE_END=17.0;
+function vel(t){ if(t<13) return 14*smooth(t/1.6); if(t<16.2) return lerp(14,3.5,smooth((t-13)/3.2)); return 3.5;}
+const DT=1/240,POS=[0];for(let i=1;i<=RIDE_END/DT+10;i++)POS.push(POS[i-1]+vel(i*DT)*DT);
+const pos=t=>{const i=Math.min(POS.length-1,Math.max(0,Math.round(t/DT)));return POS[i]};
+const S_STATION=pos(16.6)+6.5;
+const curveAt=t=>.0022*Math.sin(t*.42+.6)+.0012*Math.sin(t*.9);
+
+// ---------------- world objects ----------------
+const OBJ=[];
+for(let s=8;s<S_STATION-14;s+=5+rnd()*5){
+  const side=rnd()<.5?-1:1, r=rnd();
+  const type=r<.35?'palm':r<.6?'tree':r<.78?'house':'bush';
+  OBJ.push({s,X:side*((type==='house'?3.0:1.8)+rnd()*2.2),type,c:Math.floor(rnd()*5)});
+}
+for(let s=12;s<S_STATION;s+=9) OBJ.push({s,X:1.25,type:'pole'});
+OBJ.push({s:pos(4.2)+30,X:1.35,type:'sign',txt:['MacArthur Hwy','Capas']});
+OBJ.push({s:pos(10)+28,X:1.35,type:'sign',txt:['Brgy. Sto.','Domingo 2']});
+OBJ.push({s:S_STATION-9,X:1.45,type:'pylon'});
+OBJ.push({s:S_STATION,X:3.2,type:'canopy'});
+OBJ.push({s:S_STATION+1.2,X:6.4,type:'shop'});
+OBJ.push({s:S_STATION+6,X:2.4,type:'tree',c:1});
+// moving traffic: jeepney ahead in inner lane, jeepney + tricycle oncoming
+const MOV=[{type:'jeepR',X:.18,s0:24,v:9},{type:'jeepF',X:-.45,s0:230,v:-12},{type:'tric',X:-.62,s0:420,v:-8},{type:'jeepF',X:-.45,s0:520,v:-11}];
+
+// ---------------- canvas ----------------
+const cv=$('cv'),g=cv.getContext('2d');
+const W=1080,HY=840,F=620,CH=1;
+function sky(){const gr=g.createLinearGradient(0,0,0,HY);gr.addColorStop(0,'#8FC8EA');gr.addColorStop(.7,'#CFE8F2');gr.addColorStop(1,'#FCEBD2');g.fillStyle=gr;g.fillRect(0,0,W,HY+2)}
+function hills(pan,curOff){g.fillStyle='#A9C7A4';g.beginPath();g.moveTo(0,HY);
+ for(let x=0;x<=W;x+=20){const X=x-pan*.15-curOff*.3;g.lineTo(x,HY-40-60*Math.sin(X*.004+1)*Math.sin(X*.0017)-30*Math.sin(X*.011))}
+ g.lineTo(W,HY);g.fill();
+ g.fillStyle='#8DB58A';g.beginPath();g.moveTo(0,HY);
+ for(let x=0;x<=W;x+=20){const X=x-pan*.3-curOff*.6;g.lineTo(x,HY-14-26*Math.abs(Math.sin(X*.006+2)))}g.lineTo(W,HY);g.fill();
+ // clouds
+ g.fillStyle='rgba(255,255,255,.85)';[[180,260,1],[760,180,1.3],[520,420,.8],[980,470,.9]].forEach(([x,y,s])=>{const X=((x-pan*.05-curOff*.1)%1300+1300)%1300-110;
+  g.beginPath();g.ellipse(X,y,90*s,34*s,0,0,7);g.ellipse(X+60*s,y-22*s,60*s,40*s,0,0,7);g.ellipse(X-55*s,y-10*s,50*s,30*s,0,0,7);g.fill()})}
+
+let VIEW={pos:0,camX:.55,curve:0,pan:0,roll:0};
+function proj(s,X){const z=s-VIEW.pos;if(z<.35)return null;const k=F/z;
+ return {x:W/2+VIEW.pan+(X-VIEW.camX-VIEW.curve*z*z)*k,y:HY+CH*k,k,z}}
+function road(){
+ for(let y=HY+1;y<1920;y+=2){const dy=y-HY,z=CH*F/dy,k=dy/CH,s=VIEW.pos+z;
+  const cx=W/2+VIEW.pan+(-VIEW.camX-VIEW.curve*z*z)*k; const st=Math.floor(s/2.2)%2;
+  g.fillStyle=st?'#9CC46A':'#90BA5F';g.fillRect(0,y,W,2);
+  const R=(a,b,col)=>{g.fillStyle=col;g.fillRect(cx+a*k,y,(b-a)*k,2)};
+  R(-1.25,1.25,'#C8A97E');                          // dirt shoulder
+  R(-.9,-.82,st?'#E2552B':'#F7F1E8');R(.82,.9,st?'#E2552B':'#F7F1E8'); // rumble
+  R(-.82,.82,st?'#55504C':'#4F4A46');                // asphalt
+  R(-.025,-.008,'#F3B42A');R(.008,.025,'#F3B42A');    // double yellow
+  if(Math.floor(s/1.6)%2){R(-.42,-.405,'#EEE');R(.405,.42,'#EEE')}
+  R(-.78,-.77,'#EEE');R(.77,.78,'#EEE');
+ }}
+// ---- sprite painters (local units = metres-ish, origin at ground centre) ----
+function palm(c){g.strokeStyle='#7A5535';g.lineWidth=.22;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(.4,-2,.2,-4.2);g.stroke();
+ g.fillStyle=['#3E8E4A','#4C9A4F','#357F43'][c%3];for(let i=0;i<7;i++){const a=i/7*Math.PI*2;g.save();g.translate(.2,-4.2);g.rotate(a);g.beginPath();g.ellipse(.9,.25,1.0,.22,.35,0,7);g.fill();g.restore()}}
+function tree(c){g.fillStyle='#6E4B2E';g.fillRect(-.15,-1.6,.3,1.6);g.fillStyle=['#4F8F45','#5DA24F','#467F3E','#6BA85A','#3F7A3C'][c%5];
+ g.beginPath();g.arc(0,-2.3,1.2,0,7);g.arc(-.8,-1.8,.8,0,7);g.arc(.8,-1.8,.8,0,7);g.fill()}
+function bush(c){g.fillStyle=['#5DA24F','#4F8F45','#78B062'][c%3];g.beginPath();g.arc(0,-.4,.6,0,7);g.arc(.6,-.3,.45,0,7);g.arc(-.6,-.3,.45,0,7);g.fill()}
+function house(c){const wall=['#F2D5A6','#C8E0E6','#F4C2B0','#E7E2A3','#D9CBEF'][c%5];g.fillStyle=wall;g.fillRect(-1.3,-1.8,2.6,1.8);
+ g.fillStyle='#8E4A2E';g.beginPath();g.moveTo(-1.5,-1.7);g.lineTo(0,-2.7);g.lineTo(1.5,-1.7);g.fill();g.fillStyle='#5A3A26';g.fillRect(-.3,-1.1,.6,1.1);
+ g.fillStyle='#BFE3F2';g.fillRect(-1.05,-1.35,.5,.45);g.fillRect(.55,-1.35,.5,.45)}
+function pole(){g.fillStyle='#8B847E';g.fillRect(-.07,-5,.14,5);g.fillRect(-.6,-4.6,1.2,.1)}
+function sign(txt){g.fillStyle='#8B847E';g.fillRect(-.06,-2.4,.12,2.4);g.fillStyle='#1E7A44';g.strokeStyle='#fff';g.lineWidth=.06;
+ g.beginPath();g.roundRect(-1.2,-3.6,2.4,1.3,.12);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font='700 0.42px "DM Sans"';
+ g.fillText(txt[0],0,-3.0);g.font='700 0.36px "DM Sans"';g.fillText(txt[1],0,-2.55)}
+function pylon(){g.fillStyle='#9A918B';g.fillRect(-.12,-4,.24,4);g.fillStyle=RED;g.strokeStyle=BR;g.lineWidth=.07;
+ g.beginPath();g.roundRect(-1,-5.8,2,1.9,.12);g.fill();g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font='700 0.62px "DM Sans"';g.fillText('KKK',0,-4.95);
+ g.font='700 0.36px "DM Sans"';g.fillText('TURBO',0,-4.45)}
+function canopy(){g.fillStyle='#E9E2DA';g.strokeStyle=BR;g.lineWidth=.06;[-1.6,1.6].forEach(x=>{g.fillRect(x-.12,-2.6,.24,2.6);g.strokeRect(x-.12,-2.6,.24,2.6)});
+ g.fillStyle='#fff';g.fillRect(-2.2,-3.3,4.4,.8);g.strokeRect(-2.2,-3.3,4.4,.8);g.fillStyle=RED;g.fillRect(-2.2,-2.75,4.4,.25);
+ g.fillStyle=BR;g.textAlign='center';g.font='700 0.42px "DM Sans"';g.fillText('KKK TURBO',0,-2.84);
+ [-.8,.8].forEach(x=>{g.fillStyle=YEL;g.fillRect(x-.3,-1.3,.6,1.3);g.strokeRect(x-.3,-1.3,.6,1.3);g.fillStyle='#2B2624';g.fillRect(x-.2,-1.15,.4,.3)})}
+function shop(){g.fillStyle='#FFF7EA';g.strokeStyle=BR;g.lineWidth=.06;g.fillRect(-2,-3.2,4,3.2);g.strokeRect(-2,-3.2,4,3.2);
+ for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff':RED;g.fillRect(-2+i*.5,-1.9,.5,.3)}
+ g.fillStyle='#BFE3F2';g.fillRect(-1.6,-1.4,1.2,1.4);g.fillStyle='#8A5A3B';g.fillRect(.4,-1.4,1.1,1.4);
+ g.drawImage(logoImg,-1.6,-3.05,3.2,3.2*387/701)}
+function jeepRear(){ // seen from behind
+ g.fillStyle='#2B2624';g.fillRect(-.55,-.35,.25,.35);g.fillRect(.3,-.35,.25,.35);
+ g.fillStyle='#D9DEE2';g.strokeStyle=BR;g.lineWidth=.04;g.beginPath();g.roundRect(-.62,-1.75,1.24,1.45,.1);g.fill();g.stroke();
+ g.fillStyle=RED;g.fillRect(-.66,-1.95,1.32,.25);g.fillStyle=YEL;g.fillRect(-.62,-.75,1.24,.12);
+ g.fillStyle='#2B2624';g.fillRect(-.35,-1.55,.7,1.0);g.fillStyle='#E23';g.fillRect(-.58,-.58,.14,.1);g.fillRect(.44,-.58,.14,.1);
+ g.fillStyle='#fff';g.font='700 .16px "DM Sans"';g.textAlign='center';g.fillText('CAPAS',0,-1.79)}
+function jeepFront(){g.fillStyle='#2B2624';g.fillRect(-.55,-.35,.25,.35);g.fillRect(.3,-.35,.25,.35);
+ g.fillStyle='#C9D3DA';g.strokeStyle=BR;g.lineWidth=.04;g.beginPath();g.roundRect(-.62,-1.7,1.24,1.4,.1);g.fill();g.stroke();
+ g.fillStyle='#BFE3F2';g.fillRect(-.52,-1.5,1.04,.45);g.fillStyle='#B0B8BE';g.fillRect(-.4,-.85,.8,.35);
+ g.fillStyle='#FFF6C4';g.beginPath();g.arc(-.42,-.6,.11,0,7);g.arc(.42,-.6,.11,0,7);g.fill();
+ g.fillStyle=YEL;g.beginPath();g.moveTo(0,-2.2);g.lineTo(.15,-1.7);g.lineTo(-.15,-1.7);g.fill()}
+function tric(){g.fillStyle='#2B2624';g.fillRect(-.5,-.3,.2,.3);g.fillRect(.3,-.3,.2,.3);g.fillStyle='#3A7BC8';g.strokeStyle=BR;g.lineWidth=.04;
+ g.beginPath();g.roundRect(-.55,-1.4,1.1,1.1,.12);g.fill();g.stroke();g.fillStyle='#BFE3F2';g.fillRect(-.42,-1.25,.84,.38);g.fillStyle='#FFF6C4';g.beginPath();g.arc(0,-.6,.1,0,7);g.fill()}
+const PAINT={palm,tree,bush,house,pole,sign,pylon,canopy,shop,jeepR:jeepRear,jeepF:jeepFront,tric};
+function sprites(t){const list=[];
+ OBJ.forEach(o=>{const p=proj(o.s,o.X);if(p&&p.z<140&&p.x>-1500&&p.x<2600)list.push({p,o})});
+ MOV.forEach(m=>{const s=m.s0+m.v*t;const p=proj(s,m.X);if(p&&p.z<140)list.push({p,o:{type:m.type}})});
+ list.sort((a,b)=>b.p.z-a.p.z);
+ list.forEach(({p,o})=>{g.save();g.translate(p.x,p.y);g.scale(p.k,p.k);g.globalAlpha=clamp((140-p.z)/25)*(o.type==='pole'||o.type==='sign'||o.type==='pylon'?1:clamp((p.z-1.2)/2.5));PAINT[o.type](o.c!==undefined?o.c:o.txt);g.restore()})}
+// ---- rider cockpit ----
+function cockpit(t,v,blink){
+ g.save();g.translate(540,1960);g.rotate(VIEW.roll);g.translate(-540,-1960);
+ // mirrors
+ [[170,1450,-1],[910,1450,1]].forEach(([x,y,s])=>{g.strokeStyle='#2B2624';g.lineWidth=16;g.beginPath();g.moveTo(x+s*-10,y+70);g.lineTo(x+s*60,y+250);g.stroke();
+  g.fillStyle='#2B2624';g.beginPath();g.ellipse(x,y,92,62,s*.2,0,7);g.fill();
+  const gr=g.createLinearGradient(0,y-55,0,y+55);gr.addColorStop(0,'#B9DDF0');gr.addColorStop(.55,'#E8F1EE');gr.addColorStop(.56,'#5A5550');gr.addColorStop(1,'#4A4542');
+  g.fillStyle=gr;g.beginPath();g.ellipse(x,y,78,50,s*.2,0,7);g.fill()});
+ // handlebar
+ g.strokeStyle='#1F1B1A';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(40,1690);g.quadraticCurveTo(540,1560,1040,1690);g.stroke();
+ // headlight cowl / dash
+ g.fillStyle=RED;g.beginPath();g.moveTo(280,1920);g.quadraticCurveTo(300,1640,540,1615);g.quadraticCurveTo(780,1640,800,1920);g.fill();
+ g.strokeStyle=BR;g.lineWidth=8;g.stroke();
+ g.fillStyle='#2B2624';g.beginPath();g.arc(540,1790,140,0,7);g.fill();g.fillStyle='#FDF6EA';g.beginPath();g.arc(540,1790,120,0,7);g.fill();
+ // gauge ticks
+ for(let i=0;i<=8;i++){const a=Math.PI*(.8+i*.175);g.strokeStyle=i>6?RED:'#2B2624';g.lineWidth=6;g.beginPath();g.moveTo(540+Math.cos(a)*100,1790+Math.sin(a)*100);g.lineTo(540+Math.cos(a)*84,1790+Math.sin(a)*84);g.stroke()}
+ const kmh=Math.round(v*4.3),na=Math.PI*(.8+clamp(kmh/80)*1.4);
+ g.strokeStyle=RED;g.lineWidth=8;g.beginPath();g.moveTo(540,1790);g.lineTo(540+Math.cos(na)*92,1790+Math.sin(na)*92);g.stroke();
+ g.fillStyle='#2B2624';g.textAlign='center';g.font='700 52px "DM Sans"';g.fillText(kmh,540,1858);g.font='700 20px "DM Sans"';g.fillText('KM/H',540,1880);
+ // blinker arrows
+ [[-1,380],[1,700]].forEach(([s,x])=>{const on=s===1&&blink;g.fillStyle=on?'#FFB020':'#5B4A3E';g.beginPath();g.moveTo(x+s*34,1700);g.lineTo(x-s*6,1676);g.lineTo(x-s*6,1724);g.fill()});
+ // gloves
+ [[110,1700,1],[970,1700,-1]].forEach(([x,y,s])=>{g.fillStyle='#2B2624';g.beginPath();g.roundRect(x-80,y-58,160,116,48);g.fill();
+  g.fillStyle='#3A3432';for(let i=0;i<4;i++){g.beginPath();g.roundRect(x-64+i*34,y-70,30,60,14);g.fill()}
+  g.fillStyle=RED;g.fillRect(x-80,y+20,160,20)});
+ g.restore()}
+
+let BLINK=false;
+function drawRide(t){
+ const v=vel(t);
+ VIEW.pos=pos(t);VIEW.curve=curveAt(t)*(1-prog(t,13,15));
+ const turn=easeIO(prog(t,15.6,17.0));
+ VIEW.camX=.55+turn*.35+Math.sin(t*1.1)*.03;VIEW.pan=-turn*330;
+ VIEW.roll=(-VIEW.curve*9+Math.sin(t*1.3)*.008)-turn*.05;
+ g.save();
+ const bump=Math.sin(t*23)*v*.08+Math.sin(t*37)*v*.05;g.translate(0,bump);
+ g.save();g.translate(540,1960);g.rotate(VIEW.roll*.6);g.scale(1.08,1.08);g.translate(-540,-1960);
+ sky();hills(VIEW.pan,VIEW.curve*20000);road();sprites(t);
+ // speed lines
+ if(v>8){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=4;for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.3,ph=((t*2.3+i*.37)%1),r0=200+ph*900;
+  if(Math.sin(a)>-.2){g.beginPath();g.moveTo(540+Math.cos(a)*r0,HY+Math.sin(a)*r0*.7);g.lineTo(540+Math.cos(a)*(r0+120),HY+Math.sin(a)*(r0+120)*.7);g.stroke()}}}
+ g.restore();
+ BLINK=t>13.6&&t<17&&Math.floor(t*2.6)%2===0;
+ cockpit(t,v,BLINK);g.restore();
+}
+
+// ---------------- arrival scene (SVG) ----------------
+(function(){let s='';
+ s+=`<rect x="-1000" y="1480" width="3200" height="900" fill="#8E8681"/><rect x="-1000" y="1480" width="3200" height="14" fill="#6F6762"/>`;
+ for(let i=-6;i<14;i++) s+=`<rect x="${i*150+20}" y="1700" width="90" height="12" rx="6" fill="#fff" opacity=".8"/>`;
+ s+=`<rect x="630" y="900" width="420" height="590" fill="#FFF7EA" stroke="${BR}" stroke-width="8"/>`;
+ for(let i=0;i<7;i++) s+=`<path d="M${630+i*60} 1150 h60 v40 a30 30 0 0 1 -60 0z" fill="${i%2?'#fff':RED}" stroke="${BR}" stroke-width="5"/>`;
+ s+=`<rect x="610" y="880" width="460" height="30" fill="${BR}"/>`;
+ s+=`<rect x="680" y="1230" width="150" height="250" fill="#BFE3F2" stroke="${BR}" stroke-width="7"/><rect x="870" y="1230" width="140" height="250" fill="#8A5A3B" stroke="${BR}" stroke-width="7"/><circle cx="990" cy="1360" r="8" fill="${YEL}"/>`;
+ s+=`<text x="755" y="1330" text-anchor="middle" font-size="70" font-family="Noto Color Emoji">☕</text>`;
+ s+=`<rect x="20" y="1000" width="34" height="480" fill="#E9E2DA" stroke="${BR}" stroke-width="6"/><rect x="520" y="1000" width="34" height="480" fill="#E9E2DA" stroke="${BR}" stroke-width="6"/>`;
+ s+=`<rect x="-20" y="860" width="620" height="150" rx="10" fill="#fff" stroke="${BR}" stroke-width="8"/><rect x="-20" y="960" width="620" height="50" fill="${RED}" stroke="${BR}" stroke-width="8"/>`;
+ s+=`<text x="290" y="945" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="74" letter-spacing="6" fill="${BR}">KKK TURBO</text>`;
+ [150,380].forEach(x=>{s+=`<rect x="${x}" y="1240" width="110" height="240" rx="12" fill="${YEL}" stroke="${BR}" stroke-width="7"/><rect x="${x+18}" y="1270" width="74" height="60" rx="6" fill="#2B2624"/><text x="${x+55}" y="1312" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="26" fill="#9EF08A">88.8</text><path d="M${x+110} 1360 q40 0 40 60 v60" stroke="${BR}" stroke-width="10" fill="none"/>`});
+ s+=`<g id="psign"><rect x="565" y="700" width="22" height="190" fill="#9A918B"/><rect x="480" y="620" width="190" height="120" rx="14" fill="${RED}" stroke="${BR}" stroke-width="7"/><text x="575" y="697" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="44" fill="#fff">KKK</text></g>`;
+ $('station').innerHTML=s;
+ // side-view motorcycle with rider, facing right, origin at ground between wheels
+ const wheel=x=>`<g class="wl" transform="translate(${x},-62)"><circle r="62" fill="#2B2624"/><circle r="40" fill="#9A918B"/><circle r="12" fill="#2B2624"/><path d="M0 -40 V40 M-40 0 H40" stroke="#2B2624" stroke-width="6"/></g>`;
+ $('bike').innerHTML=`<g id="moto">
+  <ellipse cx="0" cy="4" rx="190" ry="14" fill="#000" opacity=".18"/>
+  ${wheel(-125)}${wheel(130)}
+  <path d="M-125 -62 L-30 -120 L60 -120 L130 -62" stroke="#3A3432" stroke-width="16" fill="none" stroke-linejoin="round"/>
+  <path d="M-150 -150 Q-120 -190 -40 -185 L70 -175 Q100 -170 95 -140 L80 -110 L-80 -105 Q-150 -110 -150 -150Z" fill="${RED}" stroke="${BR}" stroke-width="7"/>
+  <path d="M90 -180 L140 -70" stroke="#3A3432" stroke-width="14"/><path d="M85 -200 L120 -215" stroke="#1F1B1A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M95 -190 Q150 -200 155 -160 Q150 -140 115 -150Z" fill="${YEL}" stroke="${BR}" stroke-width="6"/>
+  <!-- rider -->
+  <path d="M-70 -185 L-20 -110 L40 -110" stroke="#3B5A8C" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-80 -190 Q-60 -320 -20 -330 Q20 -320 20 -290 L-30 -190Z" fill="#F3EDE3" stroke="${BR}" stroke-width="6"/>
+  <path d="M-10 -300 L95 -215" stroke="#F3EDE3" stroke-width="30" stroke-linecap="round"/><circle cx="98" cy="-213" r="18" fill="#2B2624"/>
+  <circle cx="-30" cy="-375" r="52" fill="${YEL}" stroke="${BR}" stroke-width="7"/><path d="M-5 -395 Q40 -385 30 -355 L-10 -355Z" fill="#2B2624"/>
+ </g>`;
+ const pos=[[90,1080,-8],[400,1120,4],[710,1070,9]];let h='';
+ pos.forEach((p,i)=>h+=`<div class="card" id="cd${i}" style="left:${p[0]}px;top:${p[1]}px;width:290px;height:360px;opacity:0"><img src="img/${[1,2,5][i]}.jpg"></div>`);$('cards').innerHTML=h;
+})();
+
+function txt(id,t,a,b){const f=.3;const u=clamp(Math.min((t-a)/f,(b-t)/f));const e=$(id);e.style.opacity=u;e.style.transform=`translateY(${(1-ease(u))*40}px) scale(${lerp(.9,1,ease(u))})`}
+function sceneOp(id,t,a,b){const f=.25;const o=clamp(Math.min((t-a)/f+1,(b-t)/f));const on=t>=a-f&&t<b;$(id).style.opacity=on?Math.min(1,o):0;return on}
+
+window.render=function(t){
+ // ride
+ const riding=t<RIDE_END+.4;
+ cv.style.opacity=riding?1:0;$('rideTexts').style.opacity=riding?1:0;
+ if(riding){drawRide(Math.min(t,RIDE_END));
+  cv.style.filter=`blur(${clamp((t-16.6)/.4)*14}px)`;
+  txt('r1',t,.2,3.0);txt('r2',t,3.4,8.8);txt('r3',t,9.2,12.9);txt('r4',t,13.2,16.5);}
+ $('flash').style.opacity=clamp(1-Math.abs(t-17.15)/.3)*.9;
+ // arrival 17–21.5
+ if(sceneOp('s2',t,17.0,21.5)){
+  const bx=lerp(-300,500,ease(prog(t,17.0,18.9)));
+  const bounce=t<18.9?Math.sin(t*30)*3:0;
+  $('moto').setAttribute('transform',`translate(${bx},${1590+bounce})`);
+  document.querySelectorAll('.wl').forEach(w=>{const b=w.getAttribute('transform').split(' rotate')[0];w.setAttribute('transform',`${b} rotate(${bx*.9})`)});
+  const zin=easeIO(prog(t,19.6,20.4));
+  $('world').style.transform=`translate(${lerp(0,-180,zin)}px,${lerp(0,-260,zin)}px) scale(${lerp(1,1.18,zin)})`;
+  txt('a1',t,18.6,21.6);txt('a2',t,19.0,21.6);
+  for(let i=0;i<3;i++){const u=prog(t,20.2+i*.2,20.7+i*.2);const e=$('cd'+i);e.style.opacity=clamp(u*3);
+   e.style.transform=`translateY(${(1-ease(u))*500}px) rotate(${[-8,4,9][i]*back(u)}deg) scale(${lerp(.6,1,back(u))})`}
+ }
+ // outro 21.5–25
+ if(sceneOp('s3',t,21.5,25.5)){
+  const lu=prog(t,21.55,22.1);$('logo').style.opacity=clamp(lu*3);$('logo').style.transform=`scale(${lerp(.5,1,back(lu))*(1+.015*Math.sin(t*3))})`;
+  const ou=prog(t,22.0,22.5);$('o1').style.opacity=clamp(ou*3);$('o1').style.transform=`scale(${lerp(.4,1,back(ou))})`;
+  const au=ease(prog(t,22.6,23.1));$('o2').style.opacity=au;$('o2').style.transform=`translateY(${(1-au)*60}px)`;
+ }
+};
+window.ready=Promise.all([document.fonts.ready,document.fonts.load('80px "Noto Color Emoji"'),document.fonts.load('600 80px Fraunces'),document.fonts.load('italic 500 80px Fraunces'),document.fonts.load('700 40px "DM Sans"'),...[...document.images].map(i=>i.decode())]);
+</script>
+</body></html>
