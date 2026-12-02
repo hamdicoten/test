@@ -1,3 +1,5 @@
-brag-output/work/frames/
-brag-output/work/stills/
-brag-output/work/music.wav
+brag-output*/work/frames/
+brag-output*/work/stills/
+brag-output*/work/music.wav
+brag-output*/work/render.log
+brag-output*/work/contact.jpg
