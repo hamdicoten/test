@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 800" width="600" height="800">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1055"/><stop offset=".6" stop-color="#d53369"/><stop offset="1" stop-color="#ffb86c"/></linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff6f91"/></linearGradient>
+ <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1b5e"/><stop offset=".55" stop-color="#9b6fd1"/><stop offset="1" stop-color="#ffffff" stop-opacity=".9"/></linearGradient>
+ <linearGradient id="hairg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e2438"/><stop offset="1" stop-color="#40101f"/></linearGradient>
+ <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity=".12"/></pattern>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .35 0"/></filter>
+ <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+</defs>
+<rect width="600" height="800" fill="url(#bg)"/>
+<circle cx="300" cy="260" r="190" fill="url(#sun)"/><rect x="0" y="250" width="600" height="6" fill="#d53369"/><rect x="0" y="272" width="600" height="9" fill="#d53369"/><rect x="0" y="296" width="600" height="12" fill="#d53369"/><rect x="0" y="322" width="600" height="15" fill="#d53369"/><rect x="0" y="350" width="600" height="18" fill="#d53369"/>
+        <g stroke="#ff9ecf" stroke-opacity=".35" stroke-width="2"><line x1="-100" y1="560" x2="-1300" y2="800"/><line x1="-40" y1="560" x2="-1060" y2="800"/><line x1="20" y1="560" x2="-820" y2="800"/><line x1="80" y1="560" x2="-580" y2="800"/><line x1="140" y1="560" x2="-340" y2="800"/><line x1="200" y1="560" x2="-100" y2="800"/><line x1="260" y1="560" x2="140" y2="800"/><line x1="320" y1="560" x2="380" y2="800"/><line x1="380" y1="560" x2="620" y2="800"/><line x1="440" y1="560" x2="860" y2="800"/><line x1="500" y1="560" x2="1100" y2="800"/><line x1="560" y1="560" x2="1340" y2="800"/><line x1="620" y1="560" x2="1580" y2="800"/><line x1="680" y1="560" x2="1820" y2="800"/><line x1="0" y1="580" x2="600" y2="580"/><line x1="0" y1="610" x2="600" y2="610"/><line x1="0" y1="650" x2="600" y2="650"/><line x1="0" y1="705" x2="600" y2="705"/><line x1="0" y1="780" x2="600" y2="780"/></g>
+<!-- back hair -->
+<path d="M300 108 C175 108 145 210 148 330 C150 470 140 640 120 800 L480 800 C460 640 450 470 452 330 C455 210 425 108 300 108Z" fill="url(#hairg)"/>
+<g stroke="#40101f" stroke-width="3" fill="none" opacity=".7"><path d="M170 330 C168 500 160 650 150 800"/><path d="M432 330 C434 500 440 650 452 800"/><path d="M190 420 C185 560 182 700 178 800"/><path d="M412 420 C416 560 420 700 424 800"/></g>
+<!-- body -->
+<path d="M275 380 L275 485 Q300 500 325 485 L325 380Z" fill="#fbe0cc"/>
+<path d="M275 410 Q300 445 325 410 L325 440 Q300 465 275 440Z" fill="#eab3a0"/>
+<path d="M150 800 C155 620 205 545 275 520 L300 560 L325 520 C395 545 445 620 450 800Z" fill="#2a9d8f"/>
+<path d="M275 520 L300 560 L325 520 L338 526 L300 590 L262 526Z" fill="#fff"/>
+<path d="M210 600 C225 660 228 730 222 800 M390 600 C375 660 372 730 378 800" stroke="#1d6f66" stroke-width="5" fill="none"/>
+<path d="M150 800 C155 640 195 565 250 532 C215 600 205 700 210 800Z" fill="#1d6f66" opacity=".6"/>
+<!-- face -->
+<path d="M212 255 C212 340 240 392 300 432 C360 392 388 340 388 255 C388 170 212 170 212 255Z" fill="#fbe0cc"/>
+<path d="M300 432 C340 405 372 365 384 315 C370 380 340 410 300 432Z" fill="#eab3a0"/>
+<path d="M212 262 Q300 300 388 262 L388 285 Q300 312 212 285Z" fill="#eab3a0" opacity=".55"/>
+<g transform="translate(257 300) scale(1.2) translate(-257 -300)">
+      <path d="M226 300 Q252 280 284 293 Q284 322 258 326 Q234 322 226 300Z" fill="#fff"/>
+      <clipPath id="ec"><path d="M226 300 Q252 280 284 293 Q284 322 258 326 Q234 322 226 300Z"/></clipPath>
+      <g clip-path="url(#ec)">
+        <ellipse cx="259" cy="306" rx="15" ry="20" fill="url(#iris)"/>
+        <ellipse cx="259" cy="309" rx="7" ry="10" fill="#3a1b5e"/>
+        <path d="M226 290 Q252 276 290 292 L290 300 Q252 288 226 302Z" fill="#000" opacity=".25"/>
+        <circle cx="252" cy="299" r="5" fill="#fff"/><circle cx="265" cy="316" r="2.5" fill="#fff"/>
+        <path d="M248 318 Q259 323 270 316" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>
+      </g>
+      <path d="M222 302 Q232 286 252 282 Q272 280 287 291 L288 292 L286 297 Q270 286 252 288 Q234 291 225 304Z" fill="#4a2228"/>
+      <path d="M224 302 L212 296 L226 296Z" fill="#4a2228"/>
+      <path d="M236 323 Q258 330 280 318" stroke="#4a2228" stroke-width="1.6" fill="none" opacity=".7"/>
+      <path d="M230 268 Q254 256 282 263" stroke="#4a2228" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g stroke="#ff7a9c" stroke-width="2" stroke-linecap="round" opacity=".75"><line x1="236" y1="345" x2="242" y2="337"/><line x1="245" y1="346" x2="251" y2="338"/><line x1="254" y1="347" x2="260" y2="339"/></g>
+    </g>
+<g transform="translate(600 0) scale(-1 1)"><g transform="translate(257 300) scale(1.2) translate(-257 -300)">
+      <path d="M226 300 Q252 280 284 293 Q284 322 258 326 Q234 322 226 300Z" fill="#fff"/>
+      <clipPath id="ec2"><path d="M226 300 Q252 280 284 293 Q284 322 258 326 Q234 322 226 300Z"/></clipPath>
+      <g clip-path="url(#ec2)">
+        <ellipse cx="259" cy="306" rx="15" ry="20" fill="url(#iris)"/>
+        <ellipse cx="259" cy="309" rx="7" ry="10" fill="#3a1b5e"/>
+        <path d="M226 290 Q252 276 290 292 L290 300 Q252 288 226 302Z" fill="#000" opacity=".25"/>
+        <circle cx="252" cy="299" r="5" fill="#fff"/><circle cx="265" cy="316" r="2.5" fill="#fff"/>
+        <path d="M248 318 Q259 323 270 316" stroke="#fff" stroke-width="1.5" fill="none" opacity=".6"/>
+      </g>
+      <path d="M222 302 Q232 286 252 282 Q272 280 287 291 L288 292 L286 297 Q270 286 252 288 Q234 291 225 304Z" fill="#4a2228"/>
+      <path d="M224 302 L212 296 L226 296Z" fill="#4a2228"/>
+      <path d="M236 323 Q258 330 280 318" stroke="#4a2228" stroke-width="1.6" fill="none" opacity=".7"/>
+      <path d="M230 268 Q254 256 282 263" stroke="#4a2228" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g stroke="#ff7a9c" stroke-width="2" stroke-linecap="round" opacity=".75"><line x1="236" y1="345" x2="242" y2="337"/><line x1="245" y1="346" x2="251" y2="338"/><line x1="254" y1="347" x2="260" y2="339"/></g>
+    </g></g>
+<path d="M303 330 L297 352 L305 354" stroke="#4a2228" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M286 382 Q300 387 314 380" stroke="#4a2228" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M294 391 Q300 393 306 391" stroke="#d98a8a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<!-- side locks -->
+<path d="M214 240 C198 360 192 470 178 660 L200 630 L212 650 C220 480 226 360 226 270Z" fill="#6e2438"/>
+<path d="M386 240 C402 360 408 470 422 660 L400 630 L388 650 C380 480 374 360 374 270Z" fill="#6e2438"/>
+<!-- bangs -->
+<path d="M204 280 C196 170 238 116 300 114 C362 116 404 170 396 280 L382 248 L372 282 L354 236 L338 272 L320 232 L302 266 L284 232 L266 272 L248 236 L230 282 L220 248Z" fill="#6e2438"/>
+<g stroke="#40101f" stroke-width="2.5" fill="none" opacity=".8"><path d="M300 150 L284 232"/><path d="M300 150 L320 232"/><path d="M270 160 L248 236"/><path d="M332 160 L354 236"/></g>
+<path d="M238 158 Q300 132 362 158 L356 166 L344 161 L330 170 L316 162 L300 172 L284 162 L270 170 L256 161 L244 166Z" fill="#c25a70"/>
+<path d="M196 400 L203 400 L200 560Z M404 400 L397 400 L400 560Z" fill="#c25a70" opacity=".8"/>
+<!-- finishing -->
+<rect width="600" height="800" filter="url(#grain)" opacity=".5"/>
+<rect width="600" height="800" fill="url(#scan)"/>
+<rect width="600" height="800" fill="url(#vig)"/>
+</svg>
