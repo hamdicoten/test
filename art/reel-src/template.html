@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;width:1080px;height:1920px}
+#parts,#bars{position:absolute;inset:0}
+.p{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd6f5 35%,transparent 70%)}
+.bar{position:absolute;left:0;width:1080px;mix-blend-mode:screen}
+#scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 3px,transparent 3px 6px)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.16;mix-blend-mode:overlay;image-rendering:pixelated}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#black{position:absolute;inset:0;background:#000}
+.osd{position:absolute;font-family:'JetBrains Mono',monospace;font-weight:700;color:#fff;font-size:44px;letter-spacing:4px;text-shadow:3px 0 rgba(255,0,90,.7),-3px 0 rgba(0,220,255,.7)}
+#title{position:absolute;left:0;right:0;top:330px;text-align:center;font-family:'DejaVu Sans';font-weight:bold;font-style:italic}
+#title .big{font-size:170px;line-height:1;letter-spacing:-4px;background:linear-gradient(#fff 0%,#bff4ff 40%,#2a1a6e 50%,#ff9ad5 62%,#fff 100%);-webkit-background-clip:text;color:transparent;-webkit-text-stroke:3px #ff3fb4;filter:drop-shadow(0 0 22px rgba(255,60,180,.8))}
+#title .sub{font-family:'JetBrains Mono';font-style:normal;font-size:42px;letter-spacing:14px;color:#7ff6ff;margin-top:24px;text-shadow:0 0 14px #00e5ff}
+.cap{position:absolute;left:80px;top:1330px;font-family:'DejaVu Sans';opacity:0}
+.cap .n{font-family:'JetBrains Mono';font-size:40px;color:#7ff6ff;letter-spacing:8px;text-shadow:0 0 12px #00e5ff}
+.cap .t{font-size:120px;font-weight:bold;font-style:italic;color:#fff;line-height:1.05;text-shadow:5px 5px 0 #ff3fb4,0 0 30px rgba(255,63,180,.7)}
+.cap .s{font-family:'JetBrains Mono';font-size:38px;color:#ffe27a;letter-spacing:3px;margin-top:10px}
+#end{position:absolute;left:0;right:0;top:1250px;text-align:center;opacity:0;font-family:'DejaVu Sans'}
+#end .q{font-size:150px;font-weight:bold;font-style:italic;color:#fff;text-shadow:6px 6px 0 #ff3fb4,0 0 40px #ff3fb4}
+#end .o{font-family:'JetBrains Mono';font-size:64px;color:#7ff6ff;margin-top:30px;letter-spacing:6px;text-shadow:0 0 16px #00e5ff}
+#end .c{font-family:'JetBrains Mono';font-size:38px;color:#ffe27a;margin-top:60px;letter-spacing:3px}
+#dim{position:absolute;inset:0;background:#0a0420;opacity:0}
+</style></head><body><div id="stage">
+<div id="sceneWrap">%%SCENES%%</div>
+<div id="parts"></div>
+<div id="dim"></div>
+<div id="title"><div class="big">80'S ANIME</div><div class="sub">VINTAGE · PORTRAIT</div></div>
+<div class="cap" id="capA"><div class="n">01 ──</div><div class="t" data-full="SUNSET">SUNSET</div><div class="s">Gün batımı · 1985</div></div>
+<div class="cap" id="capB"><div class="n">02 ──</div><div class="t" data-full="MIDNIGHT">MIDNIGHT</div><div class="s">Gece yarısı · 1987</div></div>
+<div id="end"><div class="q">HANGİSİ?</div><div class="o">01 ☀ &nbsp;veya&nbsp; ☾ 02</div><div class="c">Yorumlara yaz ↓</div></div>
+<div id="bars"></div>
+<canvas id="grain" width="270" height="480"></canvas>
+<div id="scan"></div><div id="vig"></div>
+<div class="osd" id="play" style="left:70px;top:250px">▶ PLAY</div>
+<div class="osd" id="tc" style="right:70px;top:250px">SP 0:00:00</div>
+<div id="flash"></div><div id="black"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function rnd(s){let x=Math.sin(s*12.9898)*43758.5453;return x-Math.floor(x)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const parts=[];for(let i=0;i<34;i++){const d=document.createElement('div');d.className='p';$('parts').appendChild(d);parts.push(d)}
+const bars=[];for(let i=0;i<10;i++){const d=document.createElement('div');d.className='bar';$('bars').appendChild(d);bars.push(d)}
+const g=$('grain').getContext('2d'),img=g.createImageData(270,480);
+const CUT=8.2, END=13.6;
+function sceneAnim(k,t,t0,blinks){
+  const lt=t-t0, z=1+0.07*ease(clamp(lt/6,0,1));
+  const bob=Math.sin(lt*1.6)*3;
+  document.querySelector(`#${k}_char`).setAttribute('transform',`translate(300 ${470+bob}) scale(${z}) translate(-300 -470)`);
+  document.querySelector(`#${k}_sun`).setAttribute('transform',`translate(0 ${k=='a'?70*(1-ease(clamp(lt/5,0,1))):-20*lt/6})`);
+  document.querySelector(`#${k}_sky`).setAttribute('transform',`translate(0 ${-lt*2})`);
+  const sw=Math.sin(lt*2.1)*1.2;
+  document.querySelector(`#${k}_lockL`).setAttribute('transform',`rotate(${sw} 214 240)`);
+  document.querySelector(`#${k}_lockR`).setAttribute('transform',`rotate(${-sw} 386 240)`);
+  const sh=((lt-1.2)%3.2)/1.1; document.querySelector(`#${k}_shine`).setAttribute('x',-120+sh*560);
+  const b=blinks.some(x=>t>=x&&t<x+0.13)?1:0;
+  document.querySelectorAll(`.${k}_blink`).forEach(e=>e.setAttribute('opacity',b));
+  if(k=='a'){document.querySelectorAll('.a_hl').forEach((e,i)=>{const f=((i+(lt*0.9)%1)/9);const y=720+347*f*f;e.setAttribute('y1',y);e.setAttribute('y2',y)})}
+  else{document.querySelectorAll('.b_star').forEach((e,i)=>e.setAttribute('opacity',.35+.65*Math.abs(Math.sin(lt*(1+rnd(i)*3)+i))));
+       document.querySelectorAll('.b_win').forEach((e,i)=>e.setAttribute('opacity',rnd(i+Math.floor(lt*1.5)*7)>.25?1:.15))}
+}
+window.render=function(t){
+  const A=t<CUT;
+  $('a_svg').style.display=A?'block':'none'; $('b_svg').style.display=A?'none':'block';
+  if(A) sceneAnim('a',t,0,[4.0,6.7]); else sceneAnim('b',t,CUT,[10.3,12.6]);
+  // particles
+  parts.forEach((d,i)=>{const sp=40+rnd(i)*90, x=rnd(i+1)*1080+Math.sin(t*0.8+i)*40, y=(1920-(t*sp+rnd(i+2)*1920)%2100);
+    const s=6+rnd(i+3)*16; d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px;opacity:${(.3+.7*Math.abs(Math.sin(t*2+i)))*(A?.9:.6)}`});
+  // intro
+  $('black').style.opacity=1-ramp(t,0.15,0.7);
+  const ti=ramp(t,0.4,1.0), to=1-ramp(t,2.6,3.1);
+  const jit=(t<1.1||(t>2.6&&t<3.1))?(rnd(Math.floor(t*30))-.5)*40:0;
+  $('title').style.opacity=Math.min(ti,to); $('title').style.transform=`translateX(${jit}px) scale(${1.15-0.15*ease(ti)})`;
+  $('play').style.opacity=(Math.floor(t*2)%2==0||t>3)? (t<END+0.1?1:0):0.15;
+  if(t>3)$('play').textContent=(t<END)?'▶ PLAY':'❚❚ PAUSE';
+  const s=Math.floor(t); $('tc').textContent=`SP 0:00:${String(s).padStart(2,'0')}`;
+  // captions (typewriter)
+  function cap(id,a,b){const e=$(id),tt=e.querySelector('.t'),full=tt.dataset.full;
+    const vis=t>=a&&t<b; e.style.opacity=vis?Math.min(1,ramp(t,a,a+.25),1-ramp(t,b-.35,b)):0;
+    tt.textContent=full.slice(0,Math.ceil(full.length*ramp(t,a,a+.6)));e.style.transform=`translateX(${(1-ease(ramp(t,a,a+.4)))*-80}px)`}
+  cap('capA',3.0,CUT-.25); cap('capB',CUT+.7,END-.15);
+  // glitch transition
+  const gl=Math.max(0,1-Math.abs(t-CUT)/0.35), gl2=(t>END-.25&&t<END+.15)?.6:0, G=Math.max(gl,gl2);
+  bars.forEach((d,i)=>{const r=rnd(i*7+Math.floor(t*30));d.style.top=(r*1920)+'px';d.style.height=(8+rnd(i+Math.floor(t*30))*60)+'px';
+    d.style.background=['#ff2fa0','#22e6ff','#ffffff'][i%3];d.style.opacity=G*(r>.3?.55:0);d.style.transform=`translateX(${(r-.5)*120*G}px)`});
+  $('sceneWrap').style.transform=`translateX(${G?(rnd(Math.floor(t*30))-.5)*50*G:0}px)`;
+  $('sceneWrap').style.filter=G?`hue-rotate(${G*90}deg) saturate(${1+G})`:'none';
+  $('flash').style.opacity=Math.max(0,.9-Math.abs(t-CUT)/0.12);
+  // end card
+  const e=ramp(t,END,END+.4); $('end').style.opacity=e; $('end').style.transform=`scale(${1.2-.2*ease(e)})`;
+  $('dim').style.opacity=.55*e;
+  $('black').style.opacity=Math.max(+$('black').style.opacity,ramp(t,14.75,15));
+  // grain
+  for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}
+  g.putImageData(img,0,0);
+}
+render(0);
+</script></body></html>
